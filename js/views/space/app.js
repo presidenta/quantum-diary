@@ -2372,8 +2372,11 @@ export class QuantumApp {
 
         this.stopDoorAudio();
         this.stopRecTimer();
-        this.$('.qm-photo-strip').forEach(strip => this.releasePhotoUrls(strip));
-        this.$('.qm-video-strip').forEach(strip => releaseVideoUrls(strip));
+        /* Ленты — через $$ (querySelectorAll). $ ищет по номеру элемента и подставляет «#»: с выкладки 258 здесь
+           стоял $, «#.qm-photo-strip» бросал ошибку, уборка обрывалась, и раздел жил дальше «убитым» —
+           «Войти в суперпозицию» молчала, экран висел чёрным (владелец 28.11.2026, выкладка 260). */
+        this.$$('.qm-photo-strip').forEach(strip => this.releasePhotoUrls(strip));
+        this.$$('.qm-video-strip').forEach(strip => releaseVideoUrls(strip));
         if (this.recorder) {
             this.recorder.stop().catch(() => {});
             this.recorder = null;

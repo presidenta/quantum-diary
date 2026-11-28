@@ -15,6 +15,7 @@ import { CONFIG } from './config.js';
 import { TEMPLATE } from './template.js';
 import { QuantumApp } from './app.js';
 import { resetSlit } from '../quantum-slit.js';
+import { logEvent } from '../../core/web-journal.js';
 
 /* three.js лежит в самом проекте, а не на CDN: иначе на телефоне без сети
    3D-коридор не открывался бы, и service worker не смог бы его закэшировать.
@@ -81,13 +82,21 @@ async function mount(host) {
   app = new QuantumApp(rootEl);
 }
 
+/* Уборка раздела не вправе оставить его «убитым» (выкладка 260). Прежде сбой внутри destroy() обрывал
+   unmountSpace до app = null: mount() при следующем входе видел старый экземпляр, уже помеченный
+   _destroyed, и работал с ним — анимации и отложенные шаги молчали, экран висел чёрным. Теперь экземпляр
+   и разметка снимаются всегда, а сбой уборки пишется в журнал. */
 export function unmountSpace() {
-  if (app) {
-    app.destroy();
-    app = null;
+  const прежний = app;
+  app = null;
+  try {
+    if (прежний) прежний.destroy();
+  } catch (err) {
+    logEvent('E', { m: `Уборка «Пространства вариантов» упала: ${err && err.message}` });
+  } finally {
+    if (rootEl && rootEl.parentNode) rootEl.parentNode.removeChild(rootEl);
+    rootEl = null;
   }
-  if (rootEl && rootEl.parentNode) rootEl.parentNode.removeChild(rootEl);
-  rootEl = null;
 }
 
 /* ---------- Вкладки ---------- */
