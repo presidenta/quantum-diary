@@ -35,12 +35,19 @@ export async function serverAlive(timeoutMs = 7000) {
      отвечает. Именно так и было: вход не показывался при живом сервере.
      Срок увеличен до семи секунд: мобильная сеть бывает медленной, а
      ценой ошибки здесь становится спрятанный экран входа. */
+  /* СРОК ДЕРЖИТ САМА ПРОВЕРКА (выкладка 261). По ней запуск решает, что показать, и до ответа экран чёрный.
+     В приложении запрос идёт сетью телефона (CapacitorHttp), и timeoutMs там — только connectTimeout и
+     readTimeout: поиск адреса сервера (DNS) ими не ограничен, а соединение ждётся заново для каждого адреса.
+     Телефон, разбуженный звонком, ещё без рабочей связи — «3 секунды» висели дольше 20, вместо коридора был
+     «Запуск затянулся» (владелец 29.11.2026). Не ответил за срок — сервера сейчас нет; придёт связь —
+     ждатьСервер (app.js) подключит его сам. Замок — test/zapusk-bez-svyazi.test.js. */
+  const ответ = request(`${API_BASE}/api/version`, { cache: 'no-store', timeoutMs })
+    .then(res => res.ok, () => false);
+  let таймер;
+  const срок = new Promise(готово => { таймер = setTimeout(() => готово(false), timeoutMs); });
   try {
-    const res = await request(`${API_BASE}/api/version`, {
-      cache: 'no-store', timeoutMs
-    });
-    return res.ok;
-  } catch {
-    return false;
+    return await Promise.race([ответ, срок]);
+  } finally {
+    clearTimeout(таймер);
   }
 }
