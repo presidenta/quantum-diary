@@ -219,14 +219,14 @@ async function renderLocks(person) {
   $('personLocksState').textContent = (st.on
     ? 'Замки включены для всех. '
     : 'Замки выключены для всех — сейчас у человека открыто всё; отметки ниже начнут действовать после включения (при включении всё обнуляется). ')
-    + `Заработано замков: ${st.keys} · дней подряд к следующему: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`;
+    + `Заработано ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`;
   const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
   const act = (body) => withBusy(async () => { await post(`/api/admin/users/${person.id}/locks`, body); await renderLocks(person); });
   $('personLocksActions').replaceChildren(
     h('button', { type: 'button', class: 'btn', text: 'Открыть все', onclick: () => act({ action: 'open-all' }) }),
     h('button', { type: 'button', class: 'btn', text: 'Закрыть все', onclick: () => act({ action: 'close-all' }) }),
-    h('button', { type: 'button', class: 'btn', text: 'Выдать замки…', onclick: () => {
-      const n = Number.parseInt(prompt('Сколько заработанных замков будет у человека?', String(st.keys)) ?? '', 10);
+    h('button', { type: 'button', class: 'btn', text: 'Выдать ключи…', onclick: () => {
+      const n = Number.parseInt(prompt('Сколько ключей будет у человека? Каждым ключом он откроет один замок.', String(st.keys)) ?? '', 10);
       if (Number.isInteger(n) && n >= 0) act({ action: 'keys', keys: n });
     } }),
     h('button', { type: 'button', class: `btn ${st.on ? '' : 'danger'}`, text: st.on ? 'Выключить замки для всех' : 'Включить замки для всех', onclick: () => {
