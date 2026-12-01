@@ -93,6 +93,13 @@
 
     <!-- Содержание квантового модуля -->
     <section id="tabContent" hidden>
+      <!-- Абонементы GSL: что открыто сразу, без ключей (admin.js, loadSubs; сервер gsl/locks/, 02.12.2026) -->
+      <div class="card">
+        <h2>Абонементы GSL — что открыто сразу</h2>
+        <p class="muted m0">Отмеченное открывается у человека на весь срок абонемента, остальное — ключами за квест. Полгода — только книги, год — книги и разделы. Абонемент человеку ставится в его окне, карточка «Замки в GSL».</p>
+        <div id="subsTable" class="mt10"></div>
+        <button type="button" class="btn primary mt10" id="subsSave"><span class="gold-cut">Сохранить галочки</span></button>
+      </div>
       <div class="card">
         <h2 data-i18n="adm.newPhrase">Новая фраза</h2>
         <form id="phraseForm" class="gate-form">

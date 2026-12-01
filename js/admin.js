@@ -209,6 +209,32 @@ async function saveApp(person, app, on, until) {
 
 /* Строка приложения: галочка и название со сроком; открыто — ниже календарь (дата, до которой открыто) и
    «Бессрочно». Выбрала дату в календаре — сохранено сразу (владелец 13.11.2026: «выбирается в календаре»). */
+/* АБОНЕМЕНТЫ GSL — общие галочки (вкладка «Содержание»): что открыто сразу при абонементе на полгода (только книги)
+   и на год (книги и разделы). Сервер — gsl/locks/routes.js, /api/admin/locks/subscriptions. */
+let subs = null;
+async function loadSubs() {
+  subs = await api('/api/admin/locks/subscriptions');
+  const half = new Set(subs.half);
+  const year = new Set(subs.year);
+  const box = (set, id, on = true) => {
+    const el = h('input', { type: 'checkbox', checked: set.has(id), disabled: !on });
+    el.addEventListener('change', () => (el.checked ? set.add(id) : set.delete(id)));
+    return el;
+  };
+  const row = (g) => h('div', { class: 'locks-row' },
+    h('span', { class: 'locks-title', text: g.title }),
+    h('span', { class: 'locks-btns' },
+      h('label', {}, box(half, g.id, g.kind === 'book'), h('span', { text: ' полгода' })),
+      h('label', {}, box(year, g.id), h('span', { text: ' год' }))));
+  $('subsTable').replaceChildren(
+    h('h4', { class: 'locks-section', text: 'Книги «Тайного архива»' }), ...subs.groups.filter((g) => g.kind === 'book').map(row),
+    h('h4', { class: 'locks-section', text: 'Разделы (только год)' }), ...subs.groups.filter((g) => g.kind === 'section').map(row));
+  $('subsSave').onclick = () => withBusy(async () => {
+    await api('/api/admin/locks/subscriptions', { method: 'POST', body: JSON.stringify({ half: [...half], year: [...year] }) });
+    await loadSubs();
+  });
+}
+
 /* ЗАМКИ GSL в окне участника (сервер gsl/locks/, 02.12.2026). Общий переключатель — для всех: выключен — у всех всё
    открыто; включили — у всех всё закрывается, открытие с нуля. У человека: заработано, дни подряд, открыть или закрыть
    любой замок, все сразу, на день. */
@@ -219,7 +245,8 @@ async function renderLocks(person) {
   $('personLocksState').textContent = (st.on
     ? 'Замки включены для всех. '
     : 'Замки выключены для всех — сейчас у человека открыто всё; отметки ниже начнут действовать после включения (при включении всё обнуляется). ')
-    + `Заработано ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`;
+    + `Заработано ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`
+    + (st.sub ? ` Абонемент: ${st.sub.plan === 'year' ? 'год' : 'полгода'} до ${new Date(st.sub.until).toLocaleDateString('ru-RU')}.` : ' Абонемента нет.');
   const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
   const act = (body) => withBusy(async () => { await post(`/api/admin/users/${person.id}/locks`, body); await renderLocks(person); });
   $('personLocksActions').replaceChildren(
@@ -229,6 +256,13 @@ async function renderLocks(person) {
       const n = Number.parseInt(prompt('Сколько ключей будет у человека? Каждым ключом он откроет один замок.', String(st.keys)) ?? '', 10);
       if (Number.isInteger(n) && n >= 0) act({ action: 'keys', keys: n });
     } }),
+    // Абонемент: полгода (24 недели) или год (48) — открыто отмеченное галочками во вкладке «Содержание»
+    (() => {
+      const sel = h('select', { 'aria-label': 'Абонемент' },
+        ...[['', 'Абонемента нет'], ['half', 'Абонемент: полгода'], ['year', 'Абонемент: год']].map(([v, l]) => h('option', { value: v, text: l, selected: (st.sub?.plan || '') === v })));
+      sel.addEventListener('change', () => act({ action: 'sub', plan: sel.value || null }));
+      return sel;
+    })(),
     h('button', { type: 'button', class: `btn ${st.on ? '' : 'danger'}`, text: st.on ? 'Выключить замки для всех' : 'Включить замки для всех', onclick: () => {
       const ask = st.on
         ? 'Выключить замки для ВСЕХ участников? У всех всё откроется.'
@@ -513,6 +547,7 @@ $('adminTabs').addEventListener('click', e => {
   $('tabContent').hidden = tab !== 'content';
   $('tabLogs').hidden = tab !== 'logs';
   if (tab === 'logs') withBusy(loadLogs);
+  if (tab === 'content') withBusy(loadSubs);
 });
 
 // «Списком / Плитками» над списком людей (владелец 16.11.2026)
