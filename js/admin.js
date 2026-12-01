@@ -300,9 +300,9 @@ function renderPerson(person) {
     h('div', { class: 'person-who' },
       h('b', { text: person.displayName }),
       h('span', { class: 'contacts', text: contacts, title: contacts }),
-      // Заявка со страницы «Единой анкеты партнёра» GSL — коротко, от кого была ссылка (владелец 01.12.2026)
+      // Заявка по ссылке-анкете GSL — коротко: с какой анкеты и от кого была ссылка (владелец 01.12.2026)
       person.status === 'pending' && person.anketaFrom
-        ? h('span', { class: 'contacts', text: `Заявка с анкеты партнёра · ссылка от ${person.anketaFrom}` }) : null),
+        ? h('span', { class: 'contacts', text: `Заявка с анкеты ${person.anketaKind === 'about' ? '«Карты рождения и языки любви»' : 'партнёра'} · ссылка от ${person.anketaFrom}` }) : null),
     h('time', { text: fmtWhen(person.approvedAt || person.createdAt) }),
     h('div', { class: 'person-actions' }, ...actions));
 }
