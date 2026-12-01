@@ -211,6 +211,14 @@
       <button type="button" class="btn mt10" id="personCircles" data-i18n="adm.circlesOpen">Открыть</button>
     </div>
 
+    <!-- Замки GSL — разделы открываются за квест (admin.js, renderLocks; сервер gsl/locks/, 02.12.2026) -->
+    <div class="card mt10">
+      <h3>Замки в GSL</h3>
+      <p class="muted m0" id="personLocksState"></p>
+      <div class="mt10 locks-actions" id="personLocksActions"></div>
+      <details class="mt10" id="personLocksList"><summary>Все замки человека</summary><div id="personLocksRows"></div></details>
+    </div>
+
     <div class="card mt10">
       <h3 data-i18n="adm.password">Пароль</h3>
       <p class="muted m0" id="personPasswordState"></p>

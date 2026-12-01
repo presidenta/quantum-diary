@@ -143,3 +143,11 @@ body.admin .top .icon-btn { flex: none; min-width: 40px; min-height: 40px; }
   .person-actions .btn { flex: 1; min-width: 0; }
   .person-actions .icon-btn { flex: none; }
 }
+
+/* Замки GSL в окне участника (admin.js, renderLocks) */
+.locks-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.locks-section { margin: 14px 0 6px; font-size: 13px; }
+.locks-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+.locks-title { font-size: 13px; overflow-wrap: anywhere; }
+.locks-btns { display: flex; gap: 6px; flex: none; }
+.locks-row .btn { padding: 4px 10px; font-size: 12px; min-height: 0; }

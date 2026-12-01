@@ -209,6 +209,52 @@ async function saveApp(person, app, on, until) {
 
 /* Строка приложения: галочка и название со сроком; открыто — ниже календарь (дата, до которой открыто) и
    «Бессрочно». Выбрала дату в календаре — сохранено сразу (владелец 13.11.2026: «выбирается в календаре»). */
+/* ЗАМКИ GSL в окне участника (сервер gsl/locks/, 02.12.2026). Общий переключатель — для всех: выключен — у всех всё
+   открыто; включили — у всех всё закрывается, открытие с нуля. У человека: заработано, дни подряд, открыть или закрыть
+   любой замок, все сразу, на день. */
+async function renderLocks(person) {
+  const st = await api(`/api/admin/users/${person.id}/locks`);
+  const open = st.open || {};
+  const count = st.catalog.filter((l) => l.id in open).length;
+  $('personLocksState').textContent = (st.on
+    ? 'Замки включены для всех. '
+    : 'Замки выключены для всех — сейчас у человека открыто всё; отметки ниже начнут действовать после включения (при включении всё обнуляется). ')
+    + `Заработано замков: ${st.keys} · дней подряд к следующему: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`;
+  const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
+  const act = (body) => withBusy(async () => { await post(`/api/admin/users/${person.id}/locks`, body); await renderLocks(person); });
+  $('personLocksActions').replaceChildren(
+    h('button', { type: 'button', class: 'btn', text: 'Открыть все', onclick: () => act({ action: 'open-all' }) }),
+    h('button', { type: 'button', class: 'btn', text: 'Закрыть все', onclick: () => act({ action: 'close-all' }) }),
+    h('button', { type: 'button', class: 'btn', text: 'Выдать замки…', onclick: () => {
+      const n = Number.parseInt(prompt('Сколько заработанных замков будет у человека?', String(st.keys)) ?? '', 10);
+      if (Number.isInteger(n) && n >= 0) act({ action: 'keys', keys: n });
+    } }),
+    h('button', { type: 'button', class: `btn ${st.on ? '' : 'danger'}`, text: st.on ? 'Выключить замки для всех' : 'Включить замки для всех', onclick: () => {
+      const ask = st.on
+        ? 'Выключить замки для ВСЕХ участников? У всех всё откроется.'
+        : 'Включить замки для ВСЕХ участников? У всех всё закроется, и открытие начнётся с нуля.';
+      if (confirm(ask)) withBusy(async () => { await post('/api/admin/locks', { on: !st.on }); await renderLocks(person); });
+    } }));
+  const when = (until) => (until ? ` до ${new Date(until).toLocaleDateString('ru-RU')}` : '');
+  const rows = [];
+  for (const [key, title] of Object.entries(st.sections)) {
+    const list = st.catalog.filter((l) => l.section === key);
+    if (!list.length) continue;
+    rows.push(h('h4', { class: 'locks-section', text: `${title} · открыто ${list.filter((l) => l.id in open).length} из ${list.length}` }));
+    for (const l of list) {
+      const isOpen = l.id in open;
+      rows.push(h('div', { class: 'locks-row' },
+        h('span', { class: 'locks-title', text: `${isOpen ? '🔓' : '🔒'} ${l.title}${isOpen ? when(open[l.id]) : ''}` }),
+        isOpen
+          ? h('button', { type: 'button', class: 'btn small', text: 'Закрыть', onclick: () => act({ action: 'close', lock: l.id }) })
+          : h('span', { class: 'locks-btns' },
+            h('button', { type: 'button', class: 'btn small', text: 'Открыть', onclick: () => act({ action: 'open', lock: l.id }) }),
+            h('button', { type: 'button', class: 'btn small', text: 'На день', onclick: () => act({ action: 'open', lock: l.id, days: 1 }) }))));
+    }
+  }
+  $('personLocksRows').replaceChildren(...rows);
+}
+
 function renderApps(person) {
   const box = $('personApps');
   box.replaceChildren();
@@ -761,6 +807,7 @@ function openPerson(person) {
     : t('adm.passwordIssuedStill');
 
   renderApps(person);
+  renderLocks(person).catch(() => { $('personLocksState').textContent = 'Замки не загрузились — проверьте связь.'; });
 
   const blocked = person.status === 'blocked';
   $('personStatusState').textContent = blocked ? t('adm.isBlocked') : t('adm.isActive');
