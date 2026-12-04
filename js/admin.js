@@ -14,7 +14,7 @@
    в долгой памяти браузера. */
 
 import { API_BASE } from './config.js';
-import { h, setStyle, svgIcon, ICONS } from './store.js';
+import { h, fill, setStyle, svgIcon, ICONS } from './store.js';
 import { getMeta, setMeta } from './db.js';
 import { LANGUAGES, DEFAULT_LANGUAGE, isLanguage, pickLanguage, translate } from './core/i18n.js';
 import { initPasswordEyes } from './password-eye.js';
@@ -237,56 +237,110 @@ async function loadSubs() {
 
 /* ЗАМКИ GSL в окне участника (сервер gsl/locks/, 02.12.2026). Общий переключатель — для всех: выключен — у всех всё
    открыто; включили — у всех всё закрывается, открытие с нуля. У человека: заработано, дни подряд, открыть или закрыть
-   любой замок, все сразу, на день. */
+   любой замок, все сразу, на день, выдать ключи.
+   04.12.2026 (владелец: «каждая кнопка, которая нажата, — должно быть понятно, что она нажата»; «закрыл — а всё
+   открыто»; «Выдать ключи не работает»):
+   - нажатая кнопка светится золотом, пока сервер отвечает, потом — строка «Готово: …» зелёным;
+   - кнопка того, что сейчас действует («Все открыты» / «Все закрыты», «Замки у человека включены»), — золотая;
+   - открыто — зелёным, закрыто — красным;
+   - закрыть, пока замки выключены для всех, — включает замки у этого человека (сервер), иначе закрытого не видно;
+   - ключи — поле с числом и «Выдать» прямо в карточке (окно prompt() программа «Квант» на ПК не показывает). */
+let locksDone = '';
 async function renderLocks(person) {
   const st = await api(`/api/admin/users/${person.id}/locks`);
   const open = st.open || {};
-  const count = st.catalog.filter((l) => l.id in open).length;
-  $('personLocksState').textContent = (st.on
-    ? 'Замки включены для всех. '
-    : 'Замки выключены для всех — сейчас у человека открыто всё; отметки ниже начнут действовать после включения (при включении всё обнуляется). ')
-    + `Заработано ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · открыто: ${count} из ${st.catalog.length}.`
-    + (st.sub ? ` Абонемент: ${st.sub.plan === 'year' ? 'год' : 'полгода'} до ${new Date(st.sub.until).toLocaleDateString('ru-RU')}.` : ' Абонемента нет.');
+  const total = st.catalog.length;
+  const opened = st.catalog.filter((l) => l.id in open).length;
+  const working = st.all || st.personal; // замки у человека действуют
+  const num = (n, cls) => h('b', { class: `locks-num ${cls}`, text: String(n) });
+  fill($('personLocksState'),
+    h('span', { class: `locks-badge${st.all ? ' is-on' : ''}`, text: st.all ? 'Замки для всех: включены' : 'Замки для всех: выключены' }),
+    ' ',
+    st.all ? null : h('span', { class: `locks-badge${st.personal ? ' is-on' : ''}`,
+      text: st.personal ? 'У этого человека: включены (проверка)' : 'У этого человека: выключены — открыто всё' }),
+    h('br'),
+    'Открыто: ', num(opened, 'is-open'), ' · закрыто: ', num(total - opened, 'is-closed'), ` · всего: ${total}`,
+    working ? null : h('span', { class: 'muted', text: ' (отметки заработают, когда замки включатся)' }),
+    h('br'),
+    `Ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · `,
+    st.sub ? `абонемент: ${st.sub.plan === 'year' ? 'год' : 'полгода'} до ${new Date(st.sub.until).toLocaleDateString('ru-RU')}` : 'абонемента нет');
+
   const post = (path, body) => api(path, { method: 'POST', body: JSON.stringify(body) });
-  const act = (body) => withBusy(async () => { await post(`/api/admin/users/${person.id}/locks`, body); await renderLocks(person); });
-  $('personLocksActions').replaceChildren(
-    h('button', { type: 'button', class: 'btn', text: 'Открыть все', onclick: () => act({ action: 'open-all' }) }),
-    h('button', { type: 'button', class: 'btn', text: 'Закрыть все', onclick: () => act({ action: 'close-all' }) }),
-    h('button', { type: 'button', class: 'btn', text: 'Выдать ключи…', onclick: () => {
-      const n = Number.parseInt(prompt('Сколько ключей будет у человека? Каждым ключом он откроет один замок.', String(st.keys)) ?? '', 10);
-      if (Number.isInteger(n) && n >= 0) act({ action: 'keys', keys: n });
-    } }),
-    // Абонемент: полгода (24 недели) или год (48) — открыто отмеченное галочками во вкладке «Содержание»
-    (() => {
-      const sel = h('select', { 'aria-label': 'Абонемент' },
-        ...[['', 'Абонемента нет'], ['half', 'Абонемент: полгода'], ['year', 'Абонемент: год']].map(([v, l]) => h('option', { value: v, text: l, selected: (st.sub?.plan || '') === v })));
-      sel.addEventListener('change', () => act({ action: 'sub', plan: sel.value || null }));
-      return sel;
-    })(),
-    h('button', { type: 'button', class: `btn ${st.on ? '' : 'danger'}`, text: st.on ? 'Выключить замки для всех' : 'Включить замки для всех', onclick: () => {
-      const ask = st.on
+  // Нажатая кнопка светится, пока сервер отвечает; потом — «Готово: …»
+  const act = (btn, body, done) => withBusy(async () => {
+    btn?.classList.add('is-pressed');
+    try {
+      await post(`/api/admin/users/${person.id}/locks`, body);
+      locksDone = `Готово: ${done}`;
+      await renderLocks(person);
+    } finally { btn?.classList.remove('is-pressed'); }
+  });
+  const button = (text, current, onclick, cls = '') => {
+    const b = h('button', { type: 'button', class: `btn ${cls}${current ? ' is-current' : ''}`.trim(), text });
+    b.addEventListener('click', () => onclick(b));
+    return b;
+  };
+
+  // Ключи — числом прямо здесь
+  const keysInput = h('input', { type: 'number', min: '0', max: '1000', value: String(st.keys), class: 'locks-keys__input', 'aria-label': 'Ключей у человека' });
+  const giveKeys = (b) => {
+    const n = Number.parseInt(keysInput.value, 10);
+    if (!Number.isInteger(n) || n < 0 || n > 1000) { showError('Ключей — число от 0 до 1000.'); keysInput.focus(); return; }
+    act(b, { action: 'keys', keys: n }, `ключей у человека — ${n}`);
+  };
+  keysInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') giveKeys(null); });
+
+  const sel = h('select', { 'aria-label': 'Абонемент' },
+    ...[['', 'Абонемента нет'], ['half', 'Абонемент: полгода'], ['year', 'Абонемент: год']].map(([v, l]) => h('option', { value: v, text: l, selected: (st.sub?.plan || '') === v })));
+  sel.addEventListener('change', () => act(sel, { action: 'sub', plan: sel.value || null }, sel.selectedOptions[0].textContent));
+
+  fill($('personLocksActions'),
+    button(opened === total ? 'Все открыты' : 'Открыть все', opened === total, (b) => act(b, { action: 'open-all' }, 'открыты все замки')),
+    button(opened === 0 ? 'Все закрыты' : 'Закрыть все', opened === 0, (b) => act(b, { action: 'close-all' },
+      st.all ? 'закрыты все замки' : 'закрыты все замки, замки у человека включены')),
+    // Замки у одного человека — пока для всех выключены (проверка на себе или на участнике)
+    // (включены ли сейчас — золотая отметка в строке выше)
+    st.all ? null : st.personal
+      ? button('Выключить замки у человека', false, (b) => act(b, { action: 'person-off' }, 'у человека снова всё открыто, как у всех'))
+      : button('Включить замки у человека', false, (b) => act(b, { action: 'person-on' }, 'замки у человека включены')),
+    h('span', { class: 'locks-keys' }, h('span', { text: 'Ключей:' }), keysInput, button('Выдать', false, giveKeys)),
+    sel,
+    button(st.all ? 'Выключить замки для всех' : 'Включить замки для всех', false, (b) => {
+      const ask = st.all
         ? 'Выключить замки для ВСЕХ участников? У всех всё откроется.'
         : 'Включить замки для ВСЕХ участников? У всех всё закроется, и открытие начнётся с нуля.';
-      if (confirm(ask)) withBusy(async () => { await post('/api/admin/locks', { on: !st.on }); await renderLocks(person); });
-    } }));
+      if (!confirm(ask)) return;
+      withBusy(async () => {
+        b.classList.add('is-pressed');
+        try {
+          await post('/api/admin/locks', { on: !st.all });
+          locksDone = `Готово: замки для всех ${st.all ? 'выключены' : 'включены'}`;
+          await renderLocks(person);
+        } finally { b.classList.remove('is-pressed'); }
+      });
+    }, st.all ? '' : 'danger'),
+    locksDone ? h('p', { class: 'locks-done', role: 'status', text: locksDone }) : null);
+  locksDone = '';
+
   const when = (until) => (until ? ` до ${new Date(until).toLocaleDateString('ru-RU')}` : '');
   const rows = [];
   for (const [key, title] of Object.entries(st.sections)) {
     const list = st.catalog.filter((l) => l.section === key);
     if (!list.length) continue;
-    rows.push(h('h4', { class: 'locks-section', text: `${title} · открыто ${list.filter((l) => l.id in open).length} из ${list.length}` }));
+    const n = list.filter((l) => l.id in open).length;
+    rows.push(h('h4', { class: 'locks-section' }, `${title} · открыто `, num(n, 'is-open'), ' · закрыто ', num(list.length - n, 'is-closed')));
     for (const l of list) {
       const isOpen = l.id in open;
-      rows.push(h('div', { class: 'locks-row' },
+      rows.push(h('div', { class: `locks-row ${isOpen ? 'is-open' : 'is-closed'}` },
         h('span', { class: 'locks-title', text: `${isOpen ? '🔓' : '🔒'} ${l.title}${isOpen ? when(open[l.id]) : ''}` }),
         isOpen
-          ? h('button', { type: 'button', class: 'btn small', text: 'Закрыть', onclick: () => act({ action: 'close', lock: l.id }) })
+          ? button('Закрыть', false, (b) => act(b, { action: 'close', lock: l.id }, `закрыт «${l.title}»`), 'small')
           : h('span', { class: 'locks-btns' },
-            h('button', { type: 'button', class: 'btn small', text: 'Открыть', onclick: () => act({ action: 'open', lock: l.id }) }),
-            h('button', { type: 'button', class: 'btn small', text: 'На день', onclick: () => act({ action: 'open', lock: l.id, days: 1 }) }))));
+            button('Открыть', false, (b) => act(b, { action: 'open', lock: l.id }, `открыт «${l.title}»`), 'small'),
+            button('На день', false, (b) => act(b, { action: 'open', lock: l.id, days: 1 }, `открыт на день «${l.title}»`), 'small'))));
     }
   }
-  $('personLocksRows').replaceChildren(...rows);
+  fill($('personLocksRows'), ...rows);
 }
 
 function renderApps(person) {

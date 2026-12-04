@@ -151,3 +151,18 @@ body.admin .top .icon-btn { flex: none; min-width: 40px; min-height: 40px; }
 .locks-title { font-size: 13px; overflow-wrap: anywhere; }
 .locks-btns { display: flex; gap: 6px; flex: none; }
 .locks-row .btn { padding: 4px 10px; font-size: 12px; min-height: 0; }
+/* Замки: что нажато и что действует (владелец 04.12.2026: «каждая кнопка, которая нажата, — должно быть понятно») */
+.locks-actions { align-items: center; }
+.btn.is-current { border-color: var(--gold); color: var(--gold-bright); background: var(--gold-fill); box-shadow: var(--glow-active); }
+.btn.is-pressed, select.is-pressed { border-color: var(--gold-bright); box-shadow: 0 0 0 2px var(--gold), 0 0 22px var(--gold-glow); animation: locks-pulse .8s ease-in-out infinite; }
+@keyframes locks-pulse { 50% { box-shadow: 0 0 0 1px var(--gold), 0 0 8px var(--gold-glow); } }
+.locks-num.is-open { color: #5fd38a; }
+.locks-num.is-closed { color: #ff6658; }
+.locks-badge { display: inline-block; margin: 2px 0 6px; padding: 2px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; font-size: 12px; color: var(--ink-2); }
+.locks-badge.is-on { border-color: var(--gold); color: var(--gold-bright); background: var(--gold-fill); }
+.locks-keys { display: inline-flex; align-items: center; gap: 6px; }
+.locks-keys__input { width: 80px; min-height: 40px; }
+.locks-done { flex-basis: 100%; margin: 4px 0 0; color: #5fd38a; font-size: 13px; }
+.locks-row.is-open .locks-title { color: #8fe0ad; }
+.locks-row.is-closed .locks-title { color: #ff9a90; }
+@media (prefers-reduced-motion: reduce) { .btn.is-pressed, select.is-pressed { animation: none; } }
