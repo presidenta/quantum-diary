@@ -253,14 +253,19 @@ async function renderLocks(person) {
   const opened = st.catalog.filter((l) => l.id in open).length;
   const working = st.all || st.personal; // замки у человека действуют
   const num = (n, cls) => h('b', { class: `locks-num ${cls}`, text: String(n) });
+  // Чьи замки — крупно (владелец 04.12.2026: выдал ключи и закрыл одному человеку, а смотрел в GSL под другим
+  // аккаунтом — «у администратора всё открыто»). Номер кабинета — тот же, что в шапке GSL
   fill($('personLocksState'),
+    h('span', { class: 'locks-who' }, 'Замки и ключи: ', h('b', { text: person.displayName || person.email || '' }),
+      person.accountNo ? ` · кабинет № ${person.accountNo}` : '', person.role === 'admin' ? ' · администратор' : ''),
+    h('br'),
     h('span', { class: `locks-badge${st.all ? ' is-on' : ''}`, text: st.all ? 'Замки для всех: включены' : 'Замки для всех: выключены' }),
     ' ',
     st.all ? null : h('span', { class: `locks-badge${st.personal ? ' is-on' : ''}`,
       text: st.personal ? 'У этого человека: включены (проверка)' : 'У этого человека: выключены — открыто всё' }),
     h('br'),
     'Открыто: ', num(opened, 'is-open'), ' · закрыто: ', num(total - opened, 'is-closed'), ` · всего: ${total}`,
-    working ? null : h('span', { class: 'muted', text: ' (отметки заработают, когда замки включатся)' }),
+    working ? null : h('span', { class: 'locks-warn', text: ' — сейчас у человека открыто ВСЁ: замки у него выключены. Нажмите «Закрыть все» или «Включить замки у человека».' }),
     h('br'),
     `Ключей: ${st.keys} · дней квеста подряд к следующему ключу: ${st.streak} из 2 · `,
     st.sub ? `абонемент: ${st.sub.plan === 'year' ? 'год' : 'полгода'} до ${new Date(st.sub.until).toLocaleDateString('ru-RU')}` : 'абонемента нет');
@@ -295,8 +300,10 @@ async function renderLocks(person) {
   sel.addEventListener('change', () => act(sel, { action: 'sub', plan: sel.value || null }, sel.selectedOptions[0].textContent));
 
   fill($('personLocksActions'),
-    button(opened === total ? 'Все открыты' : 'Открыть все', opened === total, (b) => act(b, { action: 'open-all' }, 'открыты все замки')),
-    button(opened === 0 ? 'Все закрыты' : 'Закрыть все', opened === 0, (b) => act(b, { action: 'close-all' },
+    // Состояние горит золотом, только когда замки у человека действуют: выключены — у него открыто всё, что бы ни
+    // было отмечено («Все закрыты» при выключенных замках вводило в заблуждение, 04.12.2026)
+    button(working && opened === total ? 'Все открыты' : 'Открыть все', working && opened === total, (b) => act(b, { action: 'open-all' }, 'открыты все замки')),
+    button(working && opened === 0 ? 'Все закрыты' : 'Закрыть все', working && opened === 0, (b) => act(b, { action: 'close-all' },
       st.all ? 'закрыты все замки' : 'закрыты все замки, замки у человека включены')),
     // Замки у одного человека — пока для всех выключены (проверка на себе или на участнике)
     // (включены ли сейчас — золотая отметка в строке выше)

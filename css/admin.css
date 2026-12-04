@@ -166,3 +166,5 @@ body.admin .top .icon-btn { flex: none; min-width: 40px; min-height: 40px; }
 .locks-row.is-open .locks-title { color: #8fe0ad; }
 .locks-row.is-closed .locks-title { color: #ff9a90; }
 @media (prefers-reduced-motion: reduce) { .btn.is-pressed, select.is-pressed { animation: none; } }
+.locks-who { display: inline-block; margin-bottom: 4px; color: var(--gold-bright); font-size: 14px; }
+.locks-warn { color: #ffb08a; }
