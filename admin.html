@@ -79,12 +79,19 @@
       <button type="button" data-tab="logs" aria-pressed="false" data-i18n="adm.faults">Сбои</button>
     </div>
 
-    <!-- Клиенты: заявки, действующие, заблокированные -->
+    <!-- Клиенты: заявки, действующие, блокировки (заблокированные люди и общий рубильник замков GSL) -->
     <section id="tabPeople">
       <div class="segmented" id="statusTabs" role="group" aria-label="Статус">
         <button type="button" data-status="pending" aria-pressed="true" data-i18n="adm.requests">Заявки</button>
         <button type="button" data-status="active" aria-pressed="false" data-i18n="adm.activeOnes">Действующие</button>
-        <button type="button" data-status="blocked" aria-pressed="false" data-i18n="adm.blockedOnes">Заблокированные</button>
+        <button type="button" data-status="blocked" aria-pressed="false" data-i18n="adm.blockedOnes">Блокировки</button>
+      </div>
+      <!-- Замки GSL для всех — общий рубильник квеста, только во вкладке «Блокировки» (admin.js, loadLocksAll; 04.12.2026) -->
+      <div class="card mt10" id="locksAll" hidden>
+        <h2>Замки GSL — для всех</h2>
+        <p class="muted m0" id="locksAllState"></p>
+        <button type="button" class="btn mt10" id="locksAllToggle"></button>
+        <p class="locks-done" id="locksAllDone" role="status"></p>
       </div>
       <!-- «Списком / Плитками»: рисует js/views/people-view/ -->
       <div class="people-view" id="peopleView" role="group"></div>
@@ -221,7 +228,7 @@
     <!-- Замки GSL — разделы открываются за квест (admin.js, renderLocks; сервер gsl/locks/, 02.12.2026) -->
     <div class="card mt10">
       <h3>Замки в GSL</h3>
-      <p class="muted m0" id="personLocksState"></p>
+      <div id="personLocksState"></div>
       <div class="mt10 locks-actions" id="personLocksActions"></div>
       <details class="mt10" id="personLocksList"><summary>Все замки человека</summary><div id="personLocksRows"></div></details>
     </div>
