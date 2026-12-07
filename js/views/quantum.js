@@ -23,6 +23,7 @@ import { request } from '../core/net.js';
 /* Системный будильник телефона: расписание моментов меняется отсюда,
    отсюда же его и переставляем. */
 import { planReminders, loadQuiet, loadAlarm } from '../reminder-plan.js';
+import { loadSlotPlan, rememberSlotPlan, rememberSlotPlanIfUnknown } from '../slot-plan-store.js';
 import { anchorHours } from '../core/reminder-rules.js';
 import { DAY_RULE } from '../core/quantum.js';
 
@@ -159,7 +160,10 @@ async function svoyDen() {
   return localDay(
     todayKey(), await whoAmI(),
     await loadQuiet().catch(() => null),
-    await ruchnoyChas()
+    await ruchnoyChas(),
+    /* День на месте строится по плану фаз, который человек оставил себе (slot-plan-store.js):
+       без него сервера нет — и звонило бы все девять, сколько ни гаси. */
+    await loadSlotPlan()
   );
 }
 
@@ -205,7 +209,10 @@ export async function loadQuantum({ ждатьСерверМс = Infinity } = {}
      считаем на месте. Сервер спрашиваем следом, и если он ответил, его
      день заменяет показанный и экран перерисовывается. Ждать нечего:
      то, что видно, верно с самого начала. */
-  state.quantum = (await cachedQuantum()) || await svoyDen();
+  const cached = await cachedQuantum();
+  // Сохранённый день — единственное, что знает о плане фаз, если своей копии у телефона ещё нет
+  if (cached) await rememberSlotPlanIfUnknown(cached);
+  state.quantum = cached || await svoyDen();
   renderQuantum();
 
   const сервер = деньССервера();
@@ -224,6 +231,9 @@ async function деньССервера() {
        фразы, картинки, отметки «прожито» — остаётся серверным, меняется
        только час (см. retime). */
     const sday = await api('/api/quantum/today');
+    /* План фаз — до расстановки звонков: ниже planReminders строит заготовки по нему. Сервер
+       присылает его сам; старая выкладка сервера — читаем с самого дня. */
+    await rememberSlotPlan(sday.slotPlan, sday);
     state.quantum = retime(sday, todayKey(), await whoAmI(),
       await loadQuiet().catch(() => null), await ruchnoyChas());
 
@@ -391,9 +401,13 @@ async function toggleOff(moment) {
   renderQuantum();
   changed();
   try {
-    await api(`/api/quantum/moments/${moment.id}/off`, {
+    const answer = await api(`/api/quantum/moments/${moment.id}/off`, {
       method: 'POST', body: JSON.stringify({ off })
     });
+    /* Завтрашние звонки ставятся по этому плану, пока приложение закрыто, — запоминаем его до
+       перестановки расписания ниже. Ответ сервера — сам план; старая выкладка не присылает —
+       читаем с экрана, где только что поменялся момент. */
+    await rememberSlotPlan(answer?.slotPlan, state.quantum);
   } catch {
     moment.offAt = before;
     renderQuantum();

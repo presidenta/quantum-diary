@@ -4,6 +4,8 @@
    только то, что нужно посчитать на экране: какой момент сейчас, сколько
    прожито, какого цвета день. */
 
+import { applySlotPlan, planOffMark } from './slot-plan.js';
+
 /* Сколько держать кнопку. Было восемь секунд — владелец попросил три:
    восемь на вытянутой руке с телефоном это долго, и люди отпускали раньше. */
 export const HOLD_SECONDS = 3;
@@ -437,8 +439,12 @@ const якоряМинут = anchorAt => [].concat(anchorAt ?? [])
  * @param {string|string[]} [anchorAt] час (или часы), назначенный человеком
  *                            вручную: фаза, в которую он попал, выстраивается
  *                            после него целиком, остальные фазы не трогаются
+ * @param {object|null} [plan] план фаз (core/slot-plan.js): сколько моментов в фазе звонит.
+ *                            Сверх плана моменты приходят погашенными, как у сервера; нет плана —
+ *                            все девять. Без него день на месте звонил бы по девять раз в сутки
+ *                            у того, кто оставил себе три.
  */
-export function localDay(dateKey, person = '', quiet = null, anchorAt = '') {
+export function localDay(dateKey, person = '', quiet = null, anchorAt = '', plan = null) {
   /* В зерно идёт не сама запись о тишине, а то, что из неё вышло:
      границы бодрствования. Иначе «с 9:00 до 9:00» (тихо никогда) дало бы
      другой день, чем выключенная тишина, — хотя день тот же самый. */
@@ -446,7 +452,7 @@ export function localDay(dateKey, person = '', quiet = null, anchorAt = '') {
   const dice = diceFrom(seedOf(`${dateKey}|${person}|${start}-${end}`));
   const arcana = dice(ARCANA_COUNT) + 1;
 
-  const moments = Object.entries(dayWindows(quiet)).flatMap(([slot, window]) =>
+  const moments = applySlotPlan(Object.entries(dayWindows(quiet)).flatMap(([slot, window]) =>
     pickMoments(window, PER_WINDOW, MIN_GAP_MINUTES, dice).map((at, i) => ({
       // Имя момента постоянное: по нему держатся отметки «прожито»
       id: `local-${dateKey}-${slot}-${i + 1}`,
@@ -457,7 +463,7 @@ export function localDay(dateKey, person = '', quiet = null, anchorAt = '') {
       title: '',
       text: ''
     }))
-  );
+  ), plan, planOffMark(dateKey));
 
   /* Пустой и негодный час отбрасывается в якоряМинут: toMinutes на пустой
      строке отдаёт NaN, и сравнение с null пропускало его дальше. */
@@ -529,11 +535,20 @@ export function retime(day, dateKey, person = '', quiet = null, anchorAt = '') {
    придёт настоящий день, заготовку снимают по этому имени, и звонок не
    удваивается (см. planReminders в web/js/reminder-plan.js).
 
+   ЧТО ПОГАШЕНО — ТОЖЕ ИЗВЕСТНО ЗАРАНЕЕ. Человек гасит лишние времена
+   крестиком, и сервер оставляет в фазе столько звонящих, сколько он
+   выбрал: окон по-прежнему девять, но сверх плана они погашены, и гасятся
+   последние по часам (server/src/quantum.js, buildSchedule). Заготовка,
+   не знавшая плана, ставила все девять, и закрытое приложение звонило по
+   девять раз в сутки у человека, оставившего себе три (владелец,
+   06.12.2026). Поэтому план приходит сюда (plan) и гасит те же моменты,
+   что погасит сервер: звонят первые, погашены последние.
+
    Если сервер раздаёт другое число моментов в фазе, заготовка разойдётся с
    настоящим днём — тогда до открытия приложения звонит она, а после него
    настоящий. Лучше так, чем тишина. */
-export function provisionalDay(dateKey, person = '', quiet = null, anchorAt = '') {
-  const moments = Object.keys(dayWindows(quiet)).flatMap(slot =>
+export function provisionalDay(dateKey, person = '', quiet = null, anchorAt = '', plan = null) {
+  const moments = applySlotPlan(Object.keys(dayWindows(quiet)).flatMap(slot =>
     Array.from({ length: PER_WINDOW }, (_, i) => ({
       id: `next-${dateKey}-${slot}-${i + 1}`,
       slot,
@@ -542,7 +557,7 @@ export function provisionalDay(dateKey, person = '', quiet = null, anchorAt = ''
       offAt: null,
       title: '',
       text: ''
-    })));
+    }))), plan, planOffMark(dateKey));
 
   return retime({ date: dateKey, moments }, dateKey, person, quiet, anchorAt);
 }

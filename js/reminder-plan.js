@@ -34,6 +34,7 @@ import { widgetTexts } from './core/widgets.js';
 // Пожелания «Мудрости дня» для свитка на виджете (выкладка 194): выбирает модуль свитка
 import { wisdomAhead } from './views/scroll/wisdom.js';
 import { provisionalDay } from './core/quantum.js';
+import { loadSlotPlan } from './slot-plan-store.js';
 import { todayKey, addDays } from './core/dates.js';
 import { cycleNamedHour } from './core/observer-clock.js';
 import { state, t } from './store.js';
@@ -411,9 +412,11 @@ async function заготовки(now, quiet, alarm) {
         const человек = String((await getMeta('userId').catch(() => '')) || '');
         const якорь = anchorHours(alarm);
         const сегодня = todayKey(now);
+        // План фаз — что человек оставил себе звонить; без него заготовка показала бы погашенные моменты
+        const план = await loadSlotPlan();
         return {
-            сегодня: provisionalDay(сегодня, человек, quiet, якорь),
-            завтра: provisionalDay(addDays(сегодня, 1), человек, quiet, якорь)
+            сегодня: provisionalDay(сегодня, человек, quiet, якорь, план),
+            завтра: provisionalDay(addDays(сегодня, 1), человек, quiet, якорь, план)
         };
     } catch (err) {
         console.warn('[напоминания] заготовка дня не посчиталась:', err);
@@ -769,15 +772,21 @@ async function горизонт(now, quiet, alarm, настоящий) {
         const завтра = addDays(сегодня, 1);
         const якорь = anchorHours(alarm);
 
+        /* ПЛАН ФАЗ: сколько моментов в каждой фазе человек оставил себе. Без него заготовка ставила
+           все девять — и закрытое приложение звонило по ним, сколько бы времён ни было погашено
+           крестиком (владелец, 06.12.2026). Погашенные планом моменты уходят в снятие, а не в
+           постановку: звонок, поставленный вчера по старому плану, должен исчезнуть. */
+        const фазы = await loadSlotPlan();
+
         /* «Завтра» для часов «ЧЧ:ММ» — полдень завтрашнего дня: дата
            важна, а минуты затираются самим atToday. */
         const база = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0, 0);
-        const день = provisionalDay(завтра, человек, quiet, якорь);
+        const день = provisionalDay(завтра, человек, quiet, якорь, фазы);
         const план = momentPlan(день.moments, now, quiet, alarm, база);
         итог.moments = план.ring;
         итог.silence.push(...план.silence);
 
-        const сегодняшняя = provisionalDay(сегодня, человек, quiet, якорь);
+        const сегодняшняя = provisionalDay(сегодня, человек, quiet, якорь, фазы);
 
         if (настоящий?.moments?.length) {
             /* Настоящий день сегодня есть — заготовка на него не нужна:
