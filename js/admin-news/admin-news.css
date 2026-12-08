@@ -1,0 +1,19 @@
+/* Новости GSL в админке (README.md): форма, файлы до публикации, опубликованные. Токены — общие (game-tokens.css). */
+
+.gate-form .news-pick { display: inline-flex; align-items: center; justify-content: center; justify-self: start;
+  min-height: 44px; padding: 0 18px; cursor: pointer; }
+.gate-form .news-pick > span { color: inherit; font-size: inherit; }
+.news-files, .news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.news-file { display: grid; grid-template-columns: 64px 1fr auto; gap: 10px; align-items: center;
+  border: 1px solid var(--line); border-radius: var(--edge-lg); padding: 6px 8px; }
+.news-file img, .news-file video { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: #000; }
+.news-file__meta { font-size: 13px; color: var(--ink-2); }
+.news-file .remove { background: none; border: 0; color: var(--ink-2); font-size: 22px; cursor: pointer; padding: 0 6px; }
+
+.news-row { border-top: 1px solid var(--line); padding-top: 10px; }
+.news-row:first-child { border-top: 0; padding-top: 0; }
+.news-row__title { margin: 6px 0 4px; font-size: 16px; }
+.news-row__body { margin: 0 0 6px; white-space: pre-wrap; }
+.news-row__media { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; margin-top: 6px; }
+.news-row__media img, .news-row__media video { width: 100%; border-radius: 8px; background: #000; }

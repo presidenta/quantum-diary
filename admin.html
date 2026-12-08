@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https: http://localhost:8580; base-uri 'none'; form-action 'self'">
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://game.coreviaflow.com http://localhost:8580; media-src 'self' blob: https://game.coreviaflow.com http://localhost:8580; connect-src 'self' https: http://localhost:8580; base-uri 'none'; form-action 'self'">
 <meta name="theme-color" content="#0b0a0f">
 <title>Кабинет администратора</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/cabinet-editor.css">
 <link rel="stylesheet" href="css/admin.css">
 <link rel="stylesheet" href="js/views/people-view/people-view.css">
+<link rel="stylesheet" href="js/admin-news/admin-news.css">
 <script type="module" src="js/admin.js"></script>
 </head>
 <body class="admin">
@@ -76,6 +77,7 @@
     <div class="segmented" id="adminTabs" role="group" aria-label="Разделы">
       <button type="button" data-tab="people" aria-pressed="true" data-i18n="adm.clients">Клиенты</button>
       <button type="button" data-tab="content" aria-pressed="false" data-i18n="adm.content">Содержание</button>
+      <button type="button" data-tab="news" aria-pressed="false" data-i18n="adm.news">Новости</button>
       <button type="button" data-tab="logs" aria-pressed="false" data-i18n="adm.faults">Сбои</button>
     </div>
 
@@ -142,6 +144,37 @@
           <span class="muted m0" id="phraseCount"></span>
         </div>
         <ul id="phraseList" class="phrases mt10"></ul>
+      </div>
+    </section>
+
+    <!-- Новости GSL: администратор пишет новость для всех, женщин или мужчин — с фото и видео (js/admin-news/, сервер gsl/news/) -->
+    <section id="tabNews" hidden>
+      <div class="card">
+        <h2 data-i18n="news.newTitle">Новая новость GSL</h2>
+        <form id="newsForm" class="gate-form">
+          <label><span data-i18n="news.to">Кому</span>
+            <select name="audience">
+              <option value="all" data-i18n="news.all">Всем</option>
+              <option value="woman" data-i18n="news.woman">Только женщинам</option>
+              <option value="man" data-i18n="news.man">Только мужчинам</option>
+            </select>
+          </label>
+          <label><span data-i18n="news.title">Заголовок</span><input name="title" maxlength="200" data-i18n-ph="news.titlePh"></label>
+          <label><span data-i18n="news.body">Текст</span><textarea name="body" maxlength="5000" rows="6" data-i18n-ph="news.bodyPh"></textarea></label>
+          <label><span data-i18n="news.link">Ссылка (необязательно)</span><input name="link" type="url" maxlength="1000" placeholder="https://…"></label>
+          <label class="btn news-pick"><input id="newsPick" type="file" accept="image/*,video/*" multiple hidden><span data-i18n="news.pick">Добавить фото или видео</span></label>
+          <p class="muted m0" data-i18n="news.hint">До 10 файлов. Фото ужимается само; видео — до 100 МБ (mp4, webm, mov), грузится частями.</p>
+          <ul id="newsFiles" class="news-files"></ul>
+          <button type="submit" class="btn primary" id="newsPublish"><span class="gold-cut" data-i18n="news.publish">Опубликовать</span></button>
+          <p class="locks-done" id="newsDone" role="status"></p>
+        </form>
+      </div>
+      <div class="card">
+        <div class="section-head">
+          <h2 data-i18n="news.published">Опубликованные</h2>
+          <span class="muted m0" id="newsCount"></span>
+        </div>
+        <ul id="newsList" class="news-list mt10"></ul>
       </div>
     </section>
 

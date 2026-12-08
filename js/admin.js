@@ -27,6 +27,7 @@ import { getDoorPhotos, addDoorPhotos, deleteDoorPhotos } from './views/space/ph
 import { initUpdate } from './update.js';
 import { createCabinetEditor, SLOT_NAMES as SLOTS, LANG_CODES as LANGS } from './views/cabinet-editor.js';
 import { initPeopleView, syncPeopleView } from './views/people-view/index.js';
+import { initNews, loadNews } from './admin-news/index.js'; // новости GSL (08.12.2026)
 
 const $ = id => document.getElementById(id);
 const KEY = 'planner.adminToken';
@@ -43,6 +44,8 @@ const t = (key, values) => translate(language, key, values);
 function applyLanguage() {
   document.documentElement.lang = language;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  // Подсказки в полях (вкладка «Новости», js/admin-news/)
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   syncPeopleView(language);
   const select = $('adminLang');
   if (select.options.length !== LANGUAGES.length) {
@@ -81,6 +84,23 @@ async function api(path, options = {}) {
   }
   return res.status === 204 ? null : res.json();
 }
+
+/* Кусок файла сырыми байтами (новости GSL, js/admin-news/): api() ставит JSON, а здесь тело — сами байты.
+   Обычный fetch со сроком: кусок до 768 КБ на слабой связи идёт дольше обычного запроса. */
+async function sendBytes(path, bytes) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 120000);
+  try {
+    const res = await fetch(base + path, {
+      method: 'POST', body: bytes, signal: stop.signal,
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' }
+    });
+    if (!res.ok) { const err = new Error(`HTTP ${res.status}`); err.status = res.status; throw err; }
+    return res.json();
+  } finally { clearTimeout(timer); }
+}
+
+initNews({ api, sendBytes, withBusy: fn => withBusy(fn), base, t });
 
 /* ---------- Вход ---------- */
 
@@ -624,7 +644,9 @@ $('adminTabs').addEventListener('click', e => {
   $('tabPeople').hidden = tab !== 'people';
   $('tabContent').hidden = tab !== 'content';
   $('tabLogs').hidden = tab !== 'logs';
+  $('tabNews').hidden = tab !== 'news';
   if (tab === 'logs') withBusy(loadLogs);
+  if (tab === 'news') withBusy(loadNews);
   if (tab === 'content') withBusy(loadSubs);
 });
 
