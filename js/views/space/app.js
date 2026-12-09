@@ -2356,6 +2356,15 @@ export class QuantumApp {
         }
     }
 
+    /* Раздел «в покое»: открыто начало («Войти в суперпозицию») или «Хроники», и ничего не начато —
+       ни коридора, ни выбранной двери, ни дневника, ни настройки дверей. Такой раздел звонок вправе
+       открыть заново (index.js, openPart); начатое звонок не обрывает. */
+    atRest() {
+        if (this.corridorLive || this.recorder) return false;
+        const открыт = Array.from(this.$$('.qm-screen')).find(el => !el.classList.contains('hidden'));
+        return !!открыт && (открыт.id === 'screen-1' || открыт.id === 'screen-5');
+    }
+
     // Полная остановка модуля при уходе с раздела
     destroy() {
         this._destroyed = true;
