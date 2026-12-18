@@ -32,17 +32,6 @@ export function createFirstAdmin({ displayName, email, password }) {
   return api('/api/setup', { displayName, email, password });
 }
 
-// Заявка: статус pending, пока администратор не одобрит
-export function requestAccess({ displayName, email, phone, telegramId }) {
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return api('/api/registration', {
-    displayName, email,
-    phone: phone || undefined,
-    telegramId: telegramId || undefined,
-    timezone
-  });
-}
-
 // Входят почтой или номером кабинета — что из этого, разбирает сервер
 export async function login(login, password) {
   return enter(await api('/api/session/login', { login, password }));

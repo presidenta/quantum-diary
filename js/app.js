@@ -3,7 +3,7 @@
 
 import { clearAll, getMeta, setMeta } from './db.js';
 import { initSync, syncNow, deleteAccount } from './sync.js';
-import { requestAccess, createFirstAdmin, login as doLogin, redeem, hasSession, logout, fetchMe, cachedMe, changeOwnPassword, saveAvatar } from './auth.js';
+import { createFirstAdmin, login as doLogin, redeem, hasSession, logout, fetchMe, cachedMe, changeOwnPassword, saveAvatar } from './auth.js';
 import { shrinkPhoto, shrinkLarge, paintAvatar, watchInstall } from './profile.js';
 import { pushSupported, needsHomeScreen, pushStatus, enablePush, disablePush } from './core/push.js';
 import { API_BASE, serverAlive } from './config.js';
@@ -1747,24 +1747,6 @@ async function boot() {
       msg.className = 'gate-msg is-error';
       msg.textContent = t(err.status === 409 ? 'auth.setupDone'
         : err.status === 400 ? 'auth.checkFields' : 'auth.requestFailed');
-    }
-  });
-  $('requestForm').addEventListener('submit', async e => {
-    e.preventDefault();
-    const msg = $('requestMsg');
-    msg.className = 'gate-msg';
-    const f = e.target.elements;
-    try {
-      await requestAccess({
-        displayName: f.displayName.value, email: f.email.value,
-        phone: f.phone.value, telegramId: f.telegramId.value
-      });
-      msg.className = 'gate-msg is-ok';
-      msg.textContent = t('auth.requestSent');
-      e.target.reset();
-    } catch (err) {
-      msg.className = 'gate-msg is-error';
-      msg.textContent = t(err.status === 400 ? 'auth.checkFields' : 'auth.requestFailed');
     }
   });
 

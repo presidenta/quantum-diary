@@ -97,15 +97,13 @@
       <button type="submit" class="btn primary"><span class="gold-cut" data-i18n="auth.login">Войти</span></button>
     </form>
 
-    <form id="requestForm" class="gate-form" hidden>
-      <label><span data-i18n="auth.name">Имя</span><input name="displayName" required maxlength="80" autocomplete="name"></label>
-      <label><span data-i18n="auth.email">Почта</span><input name="email" type="email" required autocomplete="email"></label>
-      <label><span data-i18n="auth.phone">Телефон</span><input name="phone" type="tel" maxlength="32" autocomplete="tel"></label>
-      <label><span data-i18n="auth.telegram">Telegram</span><input name="telegramId" maxlength="64" placeholder="@имя"></label>
-      <p class="muted" data-i18n="auth.closedNote">Заявку рассматривает администратор.</p>
-      <p class="gate-msg" id="requestMsg" role="alert"></p>
-      <button type="submit" class="btn primary"><span class="gold-cut" data-i18n="auth.request">Отправить заявку</span></button>
-    </form>
+    <!-- РЕГИСТРАЦИЯ ОДНА НА ВСЕ ПРОЕКТЫ (владелец 18.12.2026: «разные окна регистрации приводят к одному главному
+         экрану… один логин, один пароль, одна почта»). Заявки администратору больше нет: регистрация — в кабинете
+         игры (почта и логин или Telegram), дальше здесь входят тем же логином и паролем (server/src/game-link/). -->
+    <div id="requestForm" class="gate-form" hidden>
+      <p class="muted" data-i18n="auth.registerNote">Одна регистрация на все проекты.</p>
+      <a class="btn primary" href="https://game.coreviaflow.com/" target="_blank" rel="noopener"><span class="gold-cut" data-i18n="auth.registerButton">Зарегистрироваться</span></a>
+    </div>
 
     <!-- Первичная настройка. Показывается, только пока в системе нет ни одного
          администратора, и исчезает навсегда, как только он появился: сервер
