@@ -1798,11 +1798,14 @@ async function boot() {
     return;
   }
 
-  if (API_BASE && !вошли) { showGate(); return; }
+  /* #terms — «Условия доступа» из кабинета игры: пакеты видны и тому, у кого «Квант» ещё закрыт (18.12.2026). */
+  const условия = location.hash === '#terms';
+  if (условия) history.replaceState(null, '', location.pathname + location.search);
+  if (API_BASE && !вошли) { showGate(); if (условия) openTerms(); return; }
   hideGate();
   await start();
   await проверитьГотовность();
-  if (изИгры?.[2]) await открытьИзИгры(изИгры[2]);
+  if (изИгры?.[2] || условия) await открытьИзИгры(изИгры?.[2] || 'terms');
 }
 
 /* Раздел, который выбрали в меню кабинета игры: Квант, День, Деньги, Колесо, Условия доступа, Сферы, Настройки. */
