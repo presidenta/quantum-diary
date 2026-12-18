@@ -3,7 +3,7 @@
 
 import { clearAll, getMeta, setMeta } from './db.js';
 import { initSync, syncNow, deleteAccount } from './sync.js';
-import { requestAccess, createFirstAdmin, login as doLogin, hasSession, logout, fetchMe, cachedMe, changeOwnPassword, saveAvatar } from './auth.js';
+import { requestAccess, createFirstAdmin, login as doLogin, redeem, hasSession, logout, fetchMe, cachedMe, changeOwnPassword, saveAvatar } from './auth.js';
 import { shrinkPhoto, shrinkLarge, paintAvatar, watchInstall } from './profile.js';
 import { pushSupported, needsHomeScreen, pushStatus, enablePush, disablePush } from './core/push.js';
 import { API_BASE, serverAlive } from './config.js';
@@ -26,7 +26,7 @@ import { initSlit } from './views/quantum-slit.js';
 import { initScroll, syncScroll } from './views/scroll/index.js';
 import { initSport, syncSport, openSport } from './views/sport/index.js';
 import { initWoman, syncWoman } from './views/woman/index.js';
-import { initTerms, syncTerms } from './views/terms/index.js';
+import { initTerms, syncTerms, openTerms } from './views/terms/index.js';
 import { initWidgets, openWidgets } from './widgets-ui.js';
 import { initSupport } from './support.js';
 import { AccessController } from './core/access-controller.js';
@@ -1779,6 +1779,13 @@ async function boot() {
 
      Кто уже вошёл, долго ждать незачем: цена ошибки — синхронизация на минуту позже, а не спрятанный вход, а
      человека, которого разбудил звонок, ждёт момент. Сети нет совсем — не ждём вовсе. */
+  /* ПРИШЛИ ИЗ КАБИНЕТА ИГРЫ (18.12.2026: один вход для всех проектов): #kvant=<пропуск>[&to=<раздел>]. Пропуск
+     меняем на сессию; не подошёл (истёк, уже использован) — обычный вход. Раздел откроется после запуска. */
+  const изИгры = /^#kvant=([\w-]{16,100})(?:&to=(\w+))?$/.exec(location.hash);
+  if (изИгры) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try { await redeem(изИгры[1]); } catch (err) { console.warn('[вход из игры]', err.message); }
+  }
   const вошли = await hasSession();
   if (API_BASE && !(navigator.onLine && await serverAlive(вошли ? 3000 : undefined))) {
     state.serverDown = true;
@@ -1795,6 +1802,18 @@ async function boot() {
   hideGate();
   await start();
   await проверитьГотовность();
+  if (изИгры?.[2]) await открытьИзИгры(изИгры[2]);
+}
+
+/* Раздел, который выбрали в меню кабинета игры: Квант, День, Деньги, Колесо, Условия доступа, Сферы, Настройки. */
+async function открытьИзИгры(куда) {
+  if (SECTIONS.some(s => s.id === куда)) { await go(куда); return; }
+  if (куда === 'terms') { openTerms(); return; }
+  if (куда === 'settings') { openSettings(); $('settingsDialog').showModal(); return; }
+  if (куда === 'spheres') {
+    openDrawer();
+    if ($('spheresToggle').getAttribute('aria-expanded') === 'false') $('spheresToggle').click();
+  }
 }
 
 /* ИНТЕРНЕТ ПОЯВИЛСЯ — ПРИЛОЖЕНИЕ СВЯЗЫВАЕТСЯ С СЕРВЕРОМ САМО (выкладка 214).

@@ -45,7 +45,16 @@ export function requestAccess({ displayName, email, phone, telegramId }) {
 
 // Входят почтой или номером кабинета — что из этого, разбирает сервер
 export async function login(login, password) {
-  const { token, userId } = await api('/api/session/login', { login, password });
+  return enter(await api('/api/session/login', { login, password }));
+}
+
+/* Вход по одноразовому пропуску из кабинета игры (#kvant=…, сервер — src/game-link/; 18.12.2026: «одна ссылка для
+   входа»). Дальше — как после пароля: другой человек на этом устройстве — его данные стираются. */
+export async function redeem(code) {
+  return enter(await api('/api/session/redeem', { code }));
+}
+
+async function enter({ token, userId }) {
   const previous = await getMeta('userId');
   if (sessionChange(previous, userId) === 'clear') {
     await clearAll();            // стирает и token, и cursor, и все данные

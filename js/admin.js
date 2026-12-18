@@ -688,6 +688,20 @@ async function boot() {
   $('adminLang').addEventListener('change', e => setLanguage(e.target.value));
   initUpdate('adminUpdate');
 
+  /* Пришли из кабинета игры (18.12.2026: у каждой франшизы свой кабинет администратора, вход один):
+     #kvant=<пропуск> меняем на сессию и запоминаем, как после входа паролем. */
+  const изИгры = /^#kvant=([\w-]{16,100})$/.exec(location.hash);
+  if (изИгры) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const res = await fetch(`${base}/api/session/redeem`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: изИгры[1] })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && body.token) localStorage.setItem(SESSION, body.token);
+    } catch { /* нет связи или приватное окно — обычный вход */ }
+  }
+
   // По порядку: служебный ключ этой вкладки, затем своя учётная запись
   const savedLogin = (() => { try { return localStorage.getItem(SESSION); } catch { return null; } })();
   const candidates = [sessionStorage.getItem(KEY), savedLogin, await getMeta('token').catch(() => null)];
