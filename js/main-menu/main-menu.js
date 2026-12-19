@@ -37,6 +37,9 @@ async function passCode() {
 
 export async function toMainMenu(e) {
   e?.preventDefault();
+  const link = e?.currentTarget;
+  link?.classList.add('is-going'); // подсветка держится, пока берём пропуск; вернулись «назад» — гаснет
+  addEventListener('pageshow', () => link?.classList.remove('is-going'), { once: true });
   const code = await passCode();
   const url = code ? `${MAIN_CABINET}#pass=${encodeURIComponent(code)}` : MAIN_CABINET;
   const native = nativeBridge();

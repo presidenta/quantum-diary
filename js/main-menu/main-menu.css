@@ -12,11 +12,25 @@
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.2s ease, transform 0.12s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.12s ease;
 }
-.main-who:hover { background: color-mix(in srgb, var(--c-gold) 7%, transparent); }
-.main-who:active { transform: scale(0.98); background: color-mix(in srgb, var(--c-gold) 12%, transparent); }
-.main-who:focus-visible { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+.main-who:hover,
+.main-who:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--c-gold) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--c-gold) 55%, transparent),
+              0 0 18px color-mix(in srgb, var(--c-gold) 35%, transparent);
+}
+/* Нажали — ярче: золотой ободок и ореол вокруг; пока открывается главное меню (is-going), подсветка держится
+   (владелец 19.12.2026: «подсветку сделать ярче… чтобы появлялся ободок вокруг») */
+.main-who:active,
+.main-who.is-going {
+  transform: scale(0.98);
+  background: color-mix(in srgb, var(--c-gold) 16%, transparent);
+  box-shadow: 0 0 0 1.5px var(--c-gold),
+              0 0 26px color-mix(in srgb, var(--c-gold) 60%, transparent),
+              inset 0 0 14px color-mix(in srgb, var(--c-gold) 22%, transparent);
+}
 
 .main-who__text { display: grid; gap: 3px; min-width: 0; line-height: 1.2; }
 .main-who__line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
@@ -52,5 +66,10 @@
   transition: text-shadow 0.2s ease;
 }
 .main-who:hover .main-who__go,
-.main-who:active .main-who__go { text-shadow: 0 0 14px color-mix(in srgb, var(--c-gold) 75%, transparent); }
+.main-who:focus-visible .main-who__go { text-shadow: 0 0 14px color-mix(in srgb, var(--c-gold) 80%, transparent); }
+.main-who:active .main-who__go,
+.main-who.is-going .main-who__go {
+  text-shadow: 0 0 10px var(--c-gold), 0 0 22px color-mix(in srgb, var(--c-gold) 70%, transparent);
+  background-size: 100% 1.5px;
+}
 .main-who__arrow { font-size: 1.1em; line-height: 1; }
