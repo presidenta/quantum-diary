@@ -44,7 +44,7 @@ const DICT = {
     'exp.noObserver': 'Без наблюдателя',
     'exp.observer': 'С наблюдателем',
     'exp.title': 'Эффект Наблюдателя Бора–Эйнштейна: Изменение Реальности',
-    'nav.admin': 'Кабинет администратора',
+    'nav.mainMenu': 'В главное меню',
     'nav.menu': 'Меню',
     'nav.close': 'Закрыть',
 
@@ -804,7 +804,7 @@ const DICT = {
     'exp.noObserver': 'Без спостерігача',
     'exp.observer': 'Зі спостерігачем',
     'exp.title': 'Ефект Спостерігача Бора–Ейнштейна: Зміна Реальності',
-    'nav.admin': 'Кабінет адміністратора',
+    'nav.mainMenu': 'У головне меню',
     'nav.menu': 'Меню',
     'nav.close': 'Закрити',
 
@@ -1560,7 +1560,7 @@ const DICT = {
     'exp.noObserver': 'No observer',
     'exp.observer': 'With an observer',
     'exp.title': 'The Bohr–Einstein Observer Effect: Reality Changed',
-    'nav.admin': 'Administrator',
+    'nav.mainMenu': 'To main menu',
     'nav.menu': 'Menu',
     'nav.close': 'Close',
 

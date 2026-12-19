@@ -50,6 +50,7 @@
      ими свои имена (см. :root в app.css) -->
 <link rel="stylesheet" href="css/game-tokens.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="js/main-menu/main-menu.css">
 <!-- Редактор квантового кабинета: и на странице админа, и в разделе администратора (выкладка 165) -->
 <link rel="stylesheet" href="css/cabinet-editor.css">
 <!-- Вторая вкладка «Кванта». Идёт последней: берёт имена из app.css,
@@ -131,33 +132,22 @@
   <button type="button" id="drawerBack" class="drawer-back" hidden aria-label="Закрыть меню"></button>
 
   <nav id="drawer" class="drawer" hidden aria-label="Меню">
-    <!-- Кабинет сверху: кто вошёл и под каким номером. Номер нужен, чтобы
-         человек и администратор говорили об одном и том же кабинете -->
-    <!-- Кабинет открывает профиль. Выход, смена пароля и удаление ушли внутрь
-         него: это редкие действия, и на виду они только мешали, а кнопка
-         выхода рядом с именем нажималась по ошибке. -->
-    <button type="button" class="drawer-user" id="drawerUser">
+    <!-- Кабинет сверху: фото, «Имя • № N» и «← В главное меню» — один образец во всех приложениях
+         (js/main-menu/; владелец 19.12.2026). Нажатие — главный кабинет игры. Профиль — строкой «Профиль» внизу.
+         «Условия доступа», GoldenFit, GSL и «Кабинет администратора» — в главном меню игры, здесь их нет. -->
+    <a class="drawer-user main-who" id="drawerUser">
       <span class="avatar" id="userInitial">·</span>
-      <span class="who">
-        <b id="userName" data-i18n="app.name">Квантовый ежедневник</b>
-        <span id="userAccount"></span>
+      <span class="main-who__text">
+        <span class="main-who__line">
+          <b class="main-who__name" id="userName" data-i18n="app.name">Квантовый ежедневник</b>
+          <span class="main-who__no" id="userAccount"></span>
+        </span>
+        <span class="main-who__go"><span class="main-who__arrow" aria-hidden="true">←</span><span data-i18n="nav.mainMenu">В главное меню</span></span>
       </span>
-      <span class="chev" aria-hidden="true">›</span>
-    </button>
-
-    <!-- Условия доступа (пакеты и цены, ознакомительно) — самой первой строкой, своей чертой отделена от
-         «Кванта» (владелец 16.11.2026: «это как отдельная история»). Строку рисует js/views/terms/ -->
-    <div class="drawer-list" id="drawerTerms"></div>
+    </a>
     <div class="drawer-sep"></div>
 
     <div class="drawer-list" id="drawerMain"></div>
-    <!-- Отдельные приложения — своей группой под чертой, у каждого замочек доступа
-         (js/views/apps/access.js; выкладка 238). -->
-    <div class="drawer-sep"></div>
-    <!-- GoldenFit: пункт меню рисует js/views/sport/ -->
-    <div class="drawer-list" id="drawerSport"></div>
-    <!-- GSL Woman: пункт меню рисует js/views/woman/ -->
-    <div class="drawer-list" id="drawerWoman"></div>
 
     <div class="drawer-sep"></div>
 
@@ -422,10 +412,16 @@
 
     <div class="profile-top">
       <span class="profile-photo" id="profilePhoto">·</span>
-      <div class="profile-who">
-        <b id="profileName"></b>
-        <span class="muted" id="profileAccount"></span>
-      </div>
+      <!-- Тот же образец, что вверху меню (js/main-menu/): «Имя • № N», «← В главное меню» -->
+      <a class="profile-who main-who">
+        <span class="main-who__text">
+          <span class="main-who__line">
+            <b class="main-who__name" id="profileName"></b>
+            <span class="main-who__no" id="profileAccount"></span>
+          </span>
+          <span class="main-who__go"><span class="main-who__arrow" aria-hidden="true">←</span><span data-i18n="nav.mainMenu">В главное меню</span></span>
+        </span>
+      </a>
     </div>
     <div class="profile-photo-actions">
       <button type="button" class="btn" id="photoPick" data-i18n="profile.photoPick">Загрузить фото</button>
@@ -435,6 +431,8 @@
     <p class="gate-msg" id="photoMsg" role="status"></p>
 
     <div class="profile-rows">
+      <!-- «Настройки и связи» — здесь: в меню «Кванта» внизу теперь одна строка «Профиль» (владелец 19.12.2026) -->
+      <button type="button" class="btn" id="profileSettings" data-i18n="nav.settings">Настройки и связи</button>
       <button type="button" class="btn" id="installApp" hidden data-i18n="profile.install">Установить приложение</button>
       <!-- Только на компьютере и только если браузер умеет ставить сайт
            отдельным окном (Chrome, Edge): кнопку показывает

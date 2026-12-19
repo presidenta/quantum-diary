@@ -32,7 +32,6 @@
 @media (min-width: 760px) { .sp-actions { grid-template-columns: 1fr 1fr; } }
 .sp-note { margin: 0; font-size: 13px; color: var(--gold-bright); overflow-wrap: anywhere; }
 
-.sp-menu-icon { width: 19px; height: 19px; border-radius: 5px; flex: none; }
 
 /* Замочек доступа (../apps/access.js): золотой навесной замок. В меню — справа у края, на плитке — рядом с
    названием. Цвета нарисованы в самом значке, поэтому общие правила для значков меню (.drawer-list svg:

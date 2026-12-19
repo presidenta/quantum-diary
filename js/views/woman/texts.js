@@ -7,7 +7,6 @@ export const TEXTS = {
     about: 'Квест для мужчин и женщин, а также их родителей',
     open: 'Открыть',
     install: 'Значок на экран',
-    menu: 'GSL Я⁺ • Любовь — квест',
     opening: 'Открываем GSL Я⁺ • Любовь…',
     locked: 'Доступ к GSL Я⁺ • Любовь откроет администратор.',
     updateApp: 'Чтобы открывать GSL Я⁺ • Любовь, обновите приложение «Квант»: presidenta.github.io/quantum-diary/app/'
@@ -17,7 +16,6 @@ export const TEXTS = {
     about: 'Квест для чоловіків і жінок, а також їхніх батьків',
     open: 'Відкрити',
     install: 'Значок на екран',
-    menu: 'GSL Я⁺ • Любов — квест',
     opening: 'Відкриваємо GSL Я⁺ • Любов…',
     locked: 'Доступ до GSL Я⁺ • Любов відкриє адміністратор.',
     updateApp: 'Щоб відкривати GSL Я⁺ • Любов, оновіть застосунок «Квант»: presidenta.github.io/quantum-diary/app/'
@@ -27,7 +25,6 @@ export const TEXTS = {
     about: 'A quest for men and women — and their parents',
     open: 'Open',
     install: 'Icon on home screen',
-    menu: 'GSL I⁺ • Love — quest',
     opening: 'Opening GSL I⁺ • Love…',
     locked: 'Access to GSL I⁺ • Love is opened by the administrator.',
     updateApp: 'To open GSL I⁺ • Love, update the Kvant app: presidenta.github.io/quantum-diary/app/'

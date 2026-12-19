@@ -10,8 +10,7 @@
    SportLinkActivity.java); приложение старше выкладки 236 GSL Woman не знает — плитка просит обновить.
    На сайте «Кванта» в браузере — новой вкладкой.
 
-   Рисует в два места страницы: #womanTile — плитка рядом с плиткой спорта (ряд .apps-row), и
-   #drawerWoman — пункт меню под спортом. Из app.js: initWoman() при старте, syncWoman() на render(). */
+   Рисует плитку рядом с плиткой спорта (#womanTile, ряд .apps-row); пункт меню — в главном меню игры. Из app.js: initWoman() при старте, syncWoman() на render(). */
 
 import { state } from '../../store.js';
 import { getMeta } from '../../db.js';
@@ -150,21 +149,6 @@ function drawTile(t) {
     el('p', { class: 'sp-note', role: 'status', hidden: '' })));
 }
 
-function drawMenu(t) {
-  const host = document.getElementById('drawerWoman');
-  if (!host) return;
-  host.replaceChildren(el('button', {
-    type: 'button',
-    onclick: () => {
-      document.getElementById('drawerBack')?.click();
-      openWoman();
-    }
-  },
-    el('img', { class: 'sp-menu-icon', src: ICON, alt: '', width: '19', height: '19' }),
-    el('span', {}, ...withPlus(t.menu)),
-    lockIcon('gsl')));
-}
-
 export function initWoman() {
   syncWoman();
 }
@@ -176,5 +160,4 @@ export function syncWoman() {
   drawn = key;
   const t = textsFor(key);
   drawTile(t);
-  drawMenu(t);
 }

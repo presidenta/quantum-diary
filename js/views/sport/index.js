@@ -10,9 +10,7 @@
    открывается в браузере телефона (родной метод openSport): в Chrome или, если стоит
    значок GoldenFit, в нём самом. На сайте «Кванта» в браузере — новой вкладкой.
 
-   Модуль рисует в два места, которые отводит ему страница:
-   - #sportTile — плитка на главной («Квант», под арканом и свитком);
-   - #drawerSport — пункт меню под разделами.
+   Модуль рисует плитку на главной (#sportTile, «Квант», под арканом и свитком); пункт меню — в главном меню игры.
    Из app.js: initSport() при старте, syncSport() на каждый render(), openSport() —
    когда спорт попросил «Войти через Квант» (цель «sport-login»). */
 
@@ -140,22 +138,6 @@ function drawTile(t) {
     el('p', { class: 'sp-note', role: 'status', hidden: '' })));
 }
 
-function drawMenu(t) {
-  const host = document.getElementById('drawerSport');
-  if (!host) return;
-  host.replaceChildren(el('button', {
-    type: 'button',
-    onclick: () => {
-      // Меню закрывает сама страница по своей подложке; на широком экране её нет и меню стоит
-      document.getElementById('drawerBack')?.click();
-      openSport();
-    }
-  },
-    el('img', { class: 'sp-menu-icon', src: ICON, alt: '', width: '19', height: '19' }),
-    el('span', { text: t.menu }),
-    lockIcon('goldenfit')));
-}
-
 export function initSport() {
   syncSport();
 }
@@ -167,5 +149,4 @@ export function syncSport() {
   drawn = key;
   const t = textsFor(key);
   drawTile(t);
-  drawMenu(t);
 }

@@ -1,16 +1,14 @@
-/* УСЛОВИЯ ДОСТУПА — первая строка меню «Кванта» (над «Квантом», под чертой) и окно с четырьмя пакетами (владелец 16.11.2026).
+/* УСЛОВИЯ ДОСТУПА — окно с четырьмя пакетами (владелец 16.11.2026). Строка в меню — в главном меню игры (II франшиза,
+   «Условия доступа» → #terms), в меню «Кванта» её нет (владелец 19.12.2026).
 
    Ознакомительно, как реклама: человек сам видит пакеты и цены, выбирает и говорит администратору, на каких
    условиях хочет доступ. Выбора и оплаты в приложении нет — доступ открывает администратор вручную (галочки
    и срок в карточке человека, server/src/access/). Тексты на трёх языках — ./texts.js.
 
-   Строка меню выделена: зелёный кружок со знаком $ слева, плюсик в кружке справа (владелец: «важная кнопка, чтобы выделялась»).
-   Из app.js: initTerms() при старте, syncTerms() на render() — перерисовка при смене языка. */
+   Из app.js: openTerms() — по #terms из кабинета игры. */
 
 import { state } from '../../store.js';
 import { textsFor } from './texts.js';
-
-let drawn = '';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -73,50 +71,4 @@ export function openTerms() {
     ...t.packages.map((p, i) => packageCard(t, p, i))));
   if (!d.open) d.showModal();
   d.scrollTop = 0;
-}
-
-function drawMenu(t) {
-  const host = document.getElementById('drawerTerms');
-  if (!host) return;
-  host.replaceChildren(el('button', {
-    type: 'button',
-    class: 'terms-menu',
-    onclick: () => {
-      document.getElementById('drawerBack')?.click();
-      openTerms();
-    }
-  },
-    el('span', { class: 'terms-dollar', 'aria-hidden': 'true', text: '$' }),
-    el('span', { text: t.menu }),
-    plus()));
-}
-
-/* Плюсик в тонком золотом кружке справа — «здесь есть ещё, открой» (владелец 16.11.2026: «не замочек…
-   может плюсик лучше. Психологически это будет типа, что плюс») */
-function plus() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'terms-plus');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const ring = document.createElementNS(ns, 'circle');
-  ring.setAttribute('cx', '12');
-  ring.setAttribute('cy', '12');
-  ring.setAttribute('r', '10');
-  const cross = document.createElementNS(ns, 'path');
-  cross.setAttribute('d', 'M12 7.5v9M7.5 12h9');
-  svg.append(ring, cross);
-  return svg;
-}
-
-export function initTerms() {
-  syncTerms();
-}
-
-// Перерисовка — только когда сменился язык
-export function syncTerms() {
-  const key = state.language || 'ru';
-  if (key === drawn && document.querySelector('#drawerTerms .terms-menu')) return;
-  drawn = key;
-  drawMenu(textsFor(key));
 }

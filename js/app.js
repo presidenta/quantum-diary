@@ -26,7 +26,8 @@ import { initSlit } from './views/quantum-slit.js';
 import { initScroll, syncScroll } from './views/scroll/index.js';
 import { initSport, syncSport, openSport } from './views/sport/index.js';
 import { initWoman, syncWoman } from './views/woman/index.js';
-import { initTerms, syncTerms, openTerms } from './views/terms/index.js';
+import { openTerms } from './views/terms/index.js';
+import { initMainMenu, cabinetMark } from './main-menu/main-menu.js';
 import { initWidgets, openWidgets } from './widgets-ui.js';
 import { initSupport } from './support.js';
 import { AccessController } from './core/access-controller.js';
@@ -167,7 +168,6 @@ function render() {
   syncScroll();                // свиток «Мудрость дня»: рисуется только на «Кванте»
   syncSport();                 // плитка GoldenFit: перерисовывается при смене языка
   syncWoman();                 // плитка GSL Woman рядом — так же
-  syncTerms();                 // строка «Условия доступа» в меню — на языке «Кванта»
   syncSpace();                 // вторая вкладка «Кванта»: гаснет вне раздела
   if (state.view === 'money') renderMoney();
   renderDrawerSpheres();
@@ -213,6 +213,13 @@ function drawerButton() {
   }, svgIcon(ICONS.profile, 22), h('span', { text: t('nav.profile') }));
 }
 
+// Профиль открывается строкой «Профиль» в меню; при открытии обновляется блок уведомлений (см. показатьПуши)
+let onProfileOpen = null;
+function openProfile() {
+  $('profileDialog').showModal();
+  onProfileOpen?.();
+}
+
 function renderNav() {
   $('bottomNav').replaceChildren(...SECTIONS.map(s => navButton(s, 22)), drawerButton());
   $('drawerMain').replaceChildren(...SECTIONS.map(s => navButton(s, 19)));
@@ -220,16 +227,12 @@ function renderNav() {
   // Служебное прижато вниз за разделителем — приём из того же меню.
   // Кабинет администратора виден только тому, у кого есть на это право:
   // это не отдельное приложение, а лишние вкладки в том же кабинете
-  const service = [
-    h('button', {
-      type: 'button',
-      onclick: () => { closeDrawer(); openSettings(); $('settingsDialog').showModal(); }
-    }, svgIcon(ICONS.settings, 19), h('span', { text: t('nav.settings') }))
-  ];
-  if (state.me?.role === 'admin') {
-    service.push(h('a', { href: 'admin.html' }, svgIcon(ICONS.admin, 19), h('span', { text: t('nav.admin') })));
-  }
-  $('drawerService').replaceChildren(...service);
+  /* Внизу — одна строка «Профиль» (владелец 19.12.2026): блок с именем вверху ведёт в главное меню игры, а профиль
+     (Тихий час, будильник, установка, выход; «Настройки и связи» — кнопкой в нём) нужен и без сети.
+     «Кабинет администратора» — в главном меню игры. */
+  $('drawerService').replaceChildren(h('button', {
+    type: 'button', onclick: () => { closeDrawer(); openProfile(); }
+  }, svgIcon(ICONS.profile, 19), h('span', { text: t('nav.profile') })));
 }
 
 function renderDrawerSpheres() {
@@ -349,10 +352,9 @@ async function setupMode() {
    и когда сессия уже была, и когда человек только что ввёл пароль. */
 function renderUser() {
   if (!state.me) return;
-  const account = String(state.me.accountNo ?? 0).padStart(9, '0');
+  const account = cabinetMark(state.me.accountNo); // «• № 888» — образец js/main-menu/
   paintAvatar($('userInitial'), state.me.avatar, state.me.displayName);
   $('userName').textContent = state.me.displayName;
-  // Номер кабинета девятью цифрами — его можно продиктовать администратору
   $('userAccount').textContent = account;
 
   paintAvatar($('profilePhoto'), state.me.avatar, state.me.displayName);
@@ -1312,7 +1314,6 @@ async function boot() {
   initScroll();
   initSport();
   initWoman();
-  initTerms();
   initSlit();
   initWidgets();
   initSupport();
@@ -1592,8 +1593,9 @@ async function boot() {
 
   /* ---------- Профиль ---------- */
 
-  $('drawerUser').addEventListener('click', () => { closeDrawer(); $('profileDialog').showModal(); });
+  initMainMenu(); // фото, имя и номер — в главное меню игры (js/main-menu/)
   $('profileBack').addEventListener('click', () => $('profileDialog').close());
+  $('profileSettings').addEventListener('click', () => { $('profileDialog').close(); openSettings(); $('settingsDialog').showModal(); });
 
   /* Выход без вопросов: он ничего не теряет. Записи остаются на устройстве,
      закрывается только вход. Спрашивать подтверждение у действия, которое
@@ -1681,7 +1683,7 @@ async function boot() {
     }
     await показатьПуши();
   });
-  $('drawerUser').addEventListener('click', () => { показатьПуши().catch(() => {}); });
+  onProfileOpen = () => { показатьПуши().catch(() => {}); };
   показатьПуши().catch(() => {});
 
   // Кнопка установки появляется, только когда браузер готов её предложить
