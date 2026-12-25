@@ -166,7 +166,7 @@ function render() {
   if (state.view === 'day') renderDay();
   if (state.view === 'quantum') renderQuantum();
   syncScroll();                // свиток «Мудрость дня»: рисуется только на «Кванте»
-  syncSport();                 // плитка GoldenFit: перерисовывается при смене языка
+  syncSport();                 // плитка GoldenFit: перерисовывается при смене языка или доступа
   syncWoman();                 // плитка GSL Woman рядом — так же
   syncSpace();                 // вторая вкладка «Кванта»: гаснет вне раздела
   if (state.view === 'money') renderMoney();
@@ -1327,6 +1327,8 @@ async function boot() {
     cancelAlarms: cancelAllReminders,
     // Доступ вернули — звонки ставим снова, иначе продлённый человек остался бы без них до следующего запуска
     onAllowed: () => { planReminders().catch(err => console.warn('[напоминания]', err)); },
+    // Пришёл список приложений — замочки на плитках GoldenFit и GSL по нему
+    onApps: () => { syncSport(); syncWoman(); },
     texts: вид => (вид === 'admin'
       ? { title: t('auth.blocked'), hint: t('access.adminHint') }
       : { title: t('access.expired'), hint: t('access.expiredHint') })

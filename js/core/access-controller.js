@@ -120,6 +120,8 @@ export class AccessController {
         this.cancelAlarms = options.cancelAlarms || (() => {});
         this.onBlocked = options.onBlocked || (() => {});
         this.onAllowed = options.onAllowed || (() => {});
+        // Сервер прислал другой список приложений — перерисовать замочки (иначе плитка, нарисованная до ответа, врёт)
+        this.onApps = options.onApps || (() => {});
         this.showScreen = options.showScreen !== false;
         this.texts = options.texts || null;
 
@@ -325,7 +327,12 @@ export class AccessController {
         // Свежие данные в кэш: дальше ими пользуемся без сети
         write(KEY_UNTIL, normalizeUntil(profile.accessUntil));
         write(KEY_STATUS, profile.status || 'active');
-        if (profile.apps) write(KEY_APPS, JSON.stringify(profile.apps));
+        if (profile.apps) {
+            const apps = JSON.stringify(profile.apps);
+            const changed = apps !== read(KEY_APPS);
+            write(KEY_APPS, apps);
+            if (changed) this.onApps();
+        }
 
         return SERVER_OK;
     }

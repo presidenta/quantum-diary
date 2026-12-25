@@ -153,11 +153,13 @@ export function initWoman() {
   syncWoman();
 }
 
-// Перерисовка — только когда сменился язык: плитка не зависит от данных дня
+/* Перерисовка — когда сменился язык или доступ (замочек): от данных дня плитка не зависит. Доступ в ключе обязателен:
+   при первом входе плитка рисуется до ответа сервера (замочек открыт «по умолчанию») и без него так и оставалась
+   открытой, хотя приложение закрыто (владелец 25.12.2026). */
 export function syncWoman() {
-  const key = state.language || 'ru';
+  const key = `${state.language || 'ru'}|${hasAccess('gsl')}`;
   if (key === drawn && document.querySelector('#womanTile .sp-tile')) return;
   drawn = key;
-  const t = textsFor(key);
+  const t = textsFor(state.language || 'ru');
   drawTile(t);
 }
