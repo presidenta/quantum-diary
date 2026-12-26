@@ -19,8 +19,8 @@ function nativeBridge() {
   return cap.Plugins.QuantumAlarm || null;
 }
 
-async function passCode() {
-  const token = await getMeta('token');
+async function passCode(getToken) {
+  const token = await getToken();
   if (!API_BASE || !token) return null;
   try {
     const res = await request(`${API_BASE}/api/game/pass`, {
@@ -35,12 +35,13 @@ async function passCode() {
   }
 }
 
-export async function toMainMenu(e) {
+/** getToken — чей вход менять на пропуск: у кабинета администратора он свой (admin.js). */
+export async function toMainMenu(e, getToken = () => getMeta('token')) {
   e?.preventDefault();
   const link = e?.currentTarget;
   link?.classList.add('is-going'); // подсветка держится, пока берём пропуск; вернулись «назад» — гаснет
   addEventListener('pageshow', () => link?.classList.remove('is-going'), { once: true });
-  const code = await passCode();
+  const code = await passCode(getToken);
   const url = code ? `${MAIN_CABINET}#pass=${encodeURIComponent(code)}` : MAIN_CABINET;
   const native = nativeBridge();
   if (native) {
@@ -53,10 +54,10 @@ export async function toMainMenu(e) {
 /** Номер кабинета в образце: «• № 888». */
 export const cabinetMark = (no) => (no ? `• № ${Number(no)}` : '');
 
-/** Блоки с классом main-who (меню и профиль) ведут в главное меню. */
-export function initMainMenu() {
+/** Блоки с классом main-who (меню, профиль, экран входа) ведут в главное меню. */
+export function initMainMenu(getToken) {
   for (const a of document.querySelectorAll('a.main-who')) {
     a.href = MAIN_CABINET;
-    a.addEventListener('click', toMainMenu);
+    a.addEventListener('click', e => toMainMenu(e, getToken));
   }
 }

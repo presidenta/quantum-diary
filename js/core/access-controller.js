@@ -124,7 +124,7 @@ export class AccessController {
         this.onApps = options.onApps || (() => {});
         this.showScreen = options.showScreen !== false;
         this.texts = options.texts || null;
-        // Внутри Telegram окно одно — с экрана нужен выход: { href, text } (js/main-menu/one-window.js); иначе null
+        // Выход с экрана в главное меню: () => ({ href, text, go }) (js/main-menu/)
         this.home = options.home || (() => null);
 
         this.timer = null;
@@ -429,6 +429,7 @@ export class AccessController {
             link.href = home.href;
             link.style.cssText = 'margin-top:10px;font-size:15px;font-weight:600;color:#D39D3C';
             link.textContent = `← ${home.text}`;
+            link.addEventListener('click', home.go);
             screen.appendChild(link);
         }
         document.body.appendChild(screen);

@@ -72,8 +72,9 @@
   text-shadow: 0 0 10px var(--c-gold), 0 0 22px color-mix(in srgb, var(--c-gold) 70%, transparent);
   background-size: 100% 1.5px;
 }
-/* Экран входа внутри Telegram */
-.gate-home { justify-content: center; margin: 14px 0 0; padding: 8px; }
-.gate-home[hidden] { display: none; }
-.gate-home .main-who__go { justify-self: center; font-size: 14px; }
+/* Экран без меню (вход, закрытый доступ): та же строка одна, по центру — выход есть везде (владелец 26.12.2026) */
+.main-exit { justify-content: center; width: fit-content; margin: 4px auto 0; padding: 8px 14px; }
+.main-exit .main-who__go { font-size: 14px; }
+/* Кабинет администратора — строкой над шапкой */
+body.admin #adminRoot > .main-exit { margin: 10px auto -8px; }
 .main-who__arrow { font-size: 1.1em; line-height: 1; }

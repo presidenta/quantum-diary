@@ -28,6 +28,8 @@ import { initUpdate } from './update.js';
 import { createCabinetEditor, SLOT_NAMES as SLOTS, LANG_CODES as LANGS } from './views/cabinet-editor.js';
 import { initPeopleView, syncPeopleView } from './views/people-view/index.js';
 import { initNews, loadNews } from './admin-news/index.js'; // новости GSL (08.12.2026)
+import { initMainMenu } from './main-menu/main-menu.js'; // «← В главное меню» (26.12.2026)
+import './main-menu/one-window.js'; // открыли внутри Telegram — «Квант» по кнопке «Назад» тоже знает, что окно одно
 
 const $ = id => document.getElementById(id);
 const KEY = 'planner.adminToken';
@@ -681,6 +683,8 @@ async function boot() {
   // setStyle подключён, чтобы стили шли мимо запрета inline-style в CSP
   setStyle(document.body, 'min-height: 100vh');
   initPasswordEyes();
+  // Пропуск — на вход этого кабинета: в «Кванте» на том же устройстве может быть другой человек
+  initMainMenu(async () => token);
 
   // Язык берём тот же, что в ежедневнике; нет выбора — по браузеру
   language = pickLanguage(await getMeta('language').catch(() => null), navigator.languages);

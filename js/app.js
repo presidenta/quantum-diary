@@ -27,8 +27,7 @@ import { initScroll, syncScroll } from './views/scroll/index.js';
 import { initSport, syncSport, openSport } from './views/sport/index.js';
 import { initWoman, syncWoman } from './views/woman/index.js';
 import { openTerms } from './views/terms/index.js';
-import { initMainMenu, cabinetMark, MAIN_CABINET } from './main-menu/main-menu.js';
-import { oneWindow } from './main-menu/one-window.js';
+import { initMainMenu, cabinetMark, toMainMenu, MAIN_CABINET } from './main-menu/main-menu.js';
 import { initWidgets, openWidgets } from './widgets-ui.js';
 import { initSupport } from './support.js';
 import { AccessController } from './core/access-controller.js';
@@ -308,7 +307,6 @@ const LOGIN_ERRORS = {
 function showGate() {
   $('appRoot').hidden = true;
   $('authGate').hidden = false;
-  $('gateHome').hidden = !oneWindow(); // внутри Telegram окно одно — выход в главное меню нужен и здесь
   // Не ждём ответа: экран входа должен появиться сразу, а настройка —
   // переключить его, когда сервер скажет, что администраторов ещё нет
   setupMode();
@@ -1331,7 +1329,7 @@ async function boot() {
     onAllowed: () => { planReminders().catch(err => console.warn('[напоминания]', err)); },
     // Пришёл список приложений — замочки на плитках GoldenFit и GSL по нему
     onApps: () => { syncSport(); syncWoman(); },
-    home: () => (oneWindow() ? { href: MAIN_CABINET, text: t('nav.mainMenu') } : null),
+    home: () => ({ href: MAIN_CABINET, text: t('nav.mainMenu'), go: toMainMenu }),
     texts: вид => (вид === 'admin'
       ? { title: t('auth.blocked'), hint: t('access.adminHint') }
       : { title: t('access.expired'), hint: t('access.expiredHint') })
