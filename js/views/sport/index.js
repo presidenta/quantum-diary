@@ -19,7 +19,7 @@ import { getMeta } from '../../db.js';
 import { API_BASE } from '../../config.js';
 import { request } from '../../core/net.js';
 import { textsFor } from './texts.js';
-import { hasAccess, lockIcon } from '../apps/access.js';
+import { hasAccess, lockIcon, lockState } from '../apps/access.js';
 
 export const SPORT_URL = 'https://presidenta.github.io/golden-workout/';
 const ICON = new URL('./goldenfit.png', import.meta.url).href;
@@ -142,11 +142,10 @@ export function initSport() {
   syncSport();
 }
 
-/* Перерисовка — когда сменился язык или доступ (замочек): от данных дня плитка не зависит. Доступ в ключе обязателен:
-   при первом входе плитка рисуется до ответа сервера (замочек открыт «по умолчанию») и без него так и оставалась
-   открытой, хотя приложение закрыто (владелец 25.12.2026). */
+/* Перерисовка — когда сменился язык или замочек: от данных дня плитка не зависит. Замочек в ключе обязателен: при
+   первом входе плитка рисуется до ответа сервера, без замочка, — он появляется с ответом (владелец 25–26.12.2026). */
 export function syncSport() {
-  const key = `${state.language || 'ru'}|${hasAccess('goldenfit')}`;
+  const key = `${state.language || 'ru'}|${lockState('goldenfit')}`;
   if (key === drawn && document.querySelector('#sportTile .sp-tile')) return;
   drawn = key;
   const t = textsFor(state.language || 'ru');

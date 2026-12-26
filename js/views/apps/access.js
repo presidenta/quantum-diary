@@ -26,23 +26,34 @@ const GSL_PARTS = ['gsl-woman', 'gsl-man'];
 /* Открыто ли приложение этому человеку — как сам «Квант» (core/access-controller.js): администратор ставит
    галочку и срок (сервер, access/apps.js), телефон хранит их у себя (ключ access_apps) и решает по дате и
    без интернета: галочки нет — закрыто, срок пустой — бессрочно, дата наступила — закрыто, пока при
-   следующей связи сервер не пришлёт новую. Сервер ни разу не ответил (старый сервер, первый запуск) —
-   открыто: закрывать по догадке нельзя, а сервер всё равно сам не пустит в закрытое. */
+   следующей связи сервер не пришлёт новую. Сервер ещё не ответил (первый вход) — нажатие пропускаем: закрывать
+   по догадке нельзя, а сервер всё равно сам не пустит в закрытое. Замочек в это время не рисуем — lockState(). */
 export function hasAccess(app) {
   if (app === 'gsl') return GSL_PARTS.some(hasAccess);
   if (!(app in APPS)) return false;
-  let apps = null;
-  try {
-    apps = JSON.parse(localStorage.getItem(KEY_APPS) || 'null');
-  } catch {
-    apps = null;
-  }
-  const entry = apps?.[app];
-  if (!apps || !entry) return true;
+  const entry = savedEntry(app);
+  if (!entry) return true;
   if (!entry.on) return false;
   if (!entry.until) return true;
   const until = Date.parse(entry.until);
   return Number.isNaN(until) || Date.now() < until;
+}
+
+// Что сервер сказал о приложении в последний раз; null — ещё не говорил
+function savedEntry(app) {
+  try {
+    return JSON.parse(localStorage.getItem(KEY_APPS) || 'null')?.[app] || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Что показать замочком: 'open', 'closed' или '' — сервер ещё не ответил. Открытый замок «по умолчанию» врал:
+    на медленной связи закрытый GoldenFit секундами стоял открытым (владелец 26.12.2026). */
+export function lockState(app) {
+  const known = app === 'gsl' ? GSL_PARTS.some(savedEntry) : Boolean(savedEntry(app));
+  if (!known) return '';
+  return hasAccess(app) ? 'open' : 'closed';
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -88,9 +99,11 @@ function lockSvg(open) {
 }
 
 export function lockIcon(app) {
-  const open = hasAccess(app);
+  const lock = lockState(app);
   const wrap = document.createElement('span');
   wrap.className = 'app-lock-wrap';
+  if (!lock) return wrap;        // место под замочек занято (sport.css) — название не прыгнет, когда он появится
+  const open = lock === 'open';
   wrap.title = open ? 'Доступ открыт' : 'Доступ откроет администратор';
   wrap.append(lockSvg(open));
   return wrap;

@@ -36,7 +36,7 @@
 /* Замочек доступа (../apps/access.js): золотой навесной замок. В меню — справа у края, на плитке — рядом с
    названием. Цвета нарисованы в самом значке, поэтому общие правила для значков меню (.drawer-list svg:
    обводка, без заливки) здесь отменяются. */
-.app-lock-wrap { display: inline-flex; flex: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
+.app-lock-wrap { display: inline-flex; flex: none; min-width: 22px; min-height: 22px; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 55%)); }
 .drawer-list .app-lock-wrap { margin-left: auto; }
 .app-lock, .drawer-list .app-lock { width: 22px; height: 22px; stroke: none; fill: none; stroke-width: 0; }
 .app-lock.is-open { filter: drop-shadow(0 0 4px rgb(246 193 71 / 35%)); }
