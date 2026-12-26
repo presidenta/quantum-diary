@@ -72,4 +72,8 @@
   text-shadow: 0 0 10px var(--c-gold), 0 0 22px color-mix(in srgb, var(--c-gold) 70%, transparent);
   background-size: 100% 1.5px;
 }
+/* Экран входа внутри Telegram */
+.gate-home { justify-content: center; margin: 14px 0 0; padding: 8px; }
+.gate-home[hidden] { display: none; }
+.gate-home .main-who__go { justify-self: center; font-size: 14px; }
 .main-who__arrow { font-size: 1.1em; line-height: 1; }

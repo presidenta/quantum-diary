@@ -1,6 +1,6 @@
 // Работа без сети. Файлы выкладки — из её запаса, сразу и всегда (выкладка 216); свежесть — новым работником,
 // который ставит запас новой выкладки целиком. Запросы к серверу Планера не кэшируются.
-const RELEASE = 271;
+const RELEASE = 272;
 const CACHE = `planner-v${RELEASE}`;
 const SHELL = [
   /* manifest.webmanifest отсюда убран вместе с самим файлом: сайт больше
@@ -37,7 +37,7 @@ const SHELL = [
   'js/views/woman/index.js', 'js/views/woman/texts.js', 'js/views/woman/gslwoman.png',
   // Условия доступа: строка меню и окно пакетов
   'js/views/terms/index.js', 'js/views/terms/texts.js', 'js/views/terms/terms.css',
-  'js/main-menu/main-menu.js', 'js/main-menu/main-menu.css',
+  'js/main-menu/main-menu.js', 'js/main-menu/one-window.js', 'js/main-menu/main-menu.css',
   'js/views/apps/access.js',
   'admin.html', 'css/admin.css', 'js/admin.js', 'js/views/people-view/index.js', 'js/views/people-view/people-view.css', 'js/admin-news/index.js', 'js/admin-news/admin-news.css',
   'js/core/net.js', 'js/core/media-box.js', 'js/core/access-controller.js', 'js/core/reminders.js', 'js/core/reminder-rules.js', 'js/core/observer-clock.js', 'js/core/live-update.js',

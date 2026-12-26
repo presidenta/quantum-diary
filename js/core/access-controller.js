@@ -124,6 +124,8 @@ export class AccessController {
         this.onApps = options.onApps || (() => {});
         this.showScreen = options.showScreen !== false;
         this.texts = options.texts || null;
+        // Внутри Telegram окно одно — с экрана нужен выход: { href, text } (js/main-menu/one-window.js); иначе null
+        this.home = options.home || (() => null);
 
         this.timer = null;
         this.listeners = [];
@@ -420,9 +422,18 @@ export class AccessController {
 
         screen.appendChild(title);
         screen.appendChild(hint);
+        const home = this.home();
+        if (home) {
+            const link = document.createElement('a');
+            link.dataset.role = 'home';
+            link.href = home.href;
+            link.style.cssText = 'margin-top:10px;font-size:15px;font-weight:600;color:#D39D3C';
+            link.textContent = `← ${home.text}`;
+            screen.appendChild(link);
+        }
         document.body.appendChild(screen);
 
-        // Закрыть экран нечем: кнопки нет, а страница под ним не прокручивается
+        // Закрыть экран нечем: кнопки «закрыть» нет, а страница под ним не прокручивается
         this.savedOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
     }

@@ -123,6 +123,11 @@
       <p class="gate-msg" id="setupMsg" role="alert"></p>
       <button type="submit" class="btn primary"><span class="gold-cut" data-i18n="auth.setupButton">Создать администратора</span></button>
     </form>
+
+    <!-- Только внутри Telegram: окно одно, и без этой строки с экрана входа некуда выйти (js/main-menu/one-window.js) -->
+    <a class="main-who gate-home" id="gateHome" hidden>
+      <span class="main-who__go"><span class="main-who__arrow" aria-hidden="true">←</span><span data-i18n="nav.mainMenu">В главное меню</span></span>
+    </a>
   </div>
 </section>
 

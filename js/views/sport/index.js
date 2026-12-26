@@ -20,6 +20,7 @@ import { API_BASE } from '../../config.js';
 import { request } from '../../core/net.js';
 import { textsFor } from './texts.js';
 import { hasAccess, lockIcon, lockState } from '../apps/access.js';
+import { oneWindow } from '../../main-menu/one-window.js';
 
 export const SPORT_URL = 'https://presidenta.github.io/golden-workout/';
 const ICON = new URL('./goldenfit.png', import.meta.url).href;
@@ -68,12 +69,14 @@ export async function openSport({ install = false } = {}) {
   const native = nativeBridge();
   /* В браузере вкладку открываем сразу, пока нажатие свежее: после ожидания сервера
      браузер счёл бы её непрошеным окном и не пустил. Адрес дописываем потом. */
+  // Внутри Telegram новых окон нет — открываем в этом же (../../main-menu/one-window.js)
   /* Настольный «Квант» (Electron) пустых окон не открывает: тогда окно «Кванта» само уходило на чужой сайт и
      так и оставалось в трее (владелец 13.11.2026: «захожу в Квант на компьютере — открывается женское
      приложение»). Там адрес отдаём сразу целиком — приложение откроет его в браузере компьютера. */
   const desktop = navigator.userAgent.includes('KvantDesktop/');
-  const tab = native || desktop ? null : window.open('', '_blank');
-  if (native) showNote(t.opening);
+  const here = oneWindow();
+  const tab = native || desktop || here ? null : window.open('', '_blank');
+  if (native || here) showNote(t.opening);
 
   const code = await passCode();
   const params = new URLSearchParams();
