@@ -265,7 +265,7 @@ async function loadSubs() {
      переключатель включает их только этому человеку (испытать до общего запуска). «Закрыть» включает его само;
      замки включены для всех — переключателя нет, у всех работают;
    - открыто — зелёным, закрыто — красным; «Все открыты» / «Все закрыты» золотом, когда замки у него работают;
-   - ключи — числом и «Выдать» (prompt() «Квант» на ПК не показывает), дни квеста подряд; абонемент;
+   - ключи — числом и «Выдать» (prompt() «Квант» на ПК не показывает); абонемент;
    - нажатая кнопка светится, пока сервер отвечает, потом — «Готово: …» зелёным. */
 let locksDone = '';
 async function renderLocks(person) {
@@ -329,8 +329,7 @@ async function renderLocks(person) {
       button(working && opened === total ? 'Все открыты' : 'Открыть все', working && opened === total, (b) => act(b, { action: 'open-all' }, 'открыты все замки')),
       button(working && opened === 0 ? 'Все закрыты' : 'Закрыть все', working && opened === 0, (b) => act(b, { action: 'close-all' },
         st.all || st.personal ? 'закрыты все замки' : 'закрыты все замки, замки у него работают'))),
-    h('div', { class: 'locks-line' }, h('span', { text: 'Ключей:' }), keysInput, button('Выдать', false, giveKeys),
-      h('span', { class: 'muted', text: ` · дней квеста подряд: ${st.streak} из 2` })),
+    h('div', { class: 'locks-line' }, h('span', { text: 'Ключей:' }), keysInput, button('Выдать', false, giveKeys)),
     h('div', { class: 'locks-line' }, h('span', { text: 'Абонемент:' }), sel,
       st.sub ? h('span', { class: 'muted', text: ` до ${new Date(st.sub.until).toLocaleDateString('ru-RU')}` }) : null),
     locksDone ? h('p', { class: 'locks-done', role: 'status', text: locksDone }) : null);
