@@ -27,6 +27,7 @@ import { getDoorPhotos, addDoorPhotos, deleteDoorPhotos } from './views/space/ph
 import { initUpdate } from './update.js';
 import { createCabinetEditor, SLOT_NAMES as SLOTS, LANG_CODES as LANGS } from './views/cabinet-editor.js';
 import { initPeopleView, syncPeopleView } from './views/people-view/index.js';
+import { createPeoplePages } from './views/people-pages/index.js'; // страницами, с поиском (31.12.2026)
 import { initNews, loadNews } from './admin-news/index.js'; // новости GSL (08.12.2026)
 import { initMainMenu } from './main-menu/main-menu.js'; // «← В главное меню» (26.12.2026)
 import './main-menu/one-window.js'; // открыли внутри Telegram — «Квант» по кнопке «Назад» тоже знает, что окно одно
@@ -421,15 +422,9 @@ function renderApps(person) {
   }
 }
 
-async function loadPeople() {
-  const people = await api(`/api/admin/registrations?status=${status}`);
-  $('adminCount').textContent = `${people.length}`;
-  if (!people.length) {
-    $('peopleList').replaceChildren(h('li', { class: 'empty', text: 'Пусто' }));
-    return;
-  }
-  $('peopleList').replaceChildren(...people.map(person => renderPerson(person)));
-}
+// Список — страницами, с поиском; фото — отдельно (views/people-pages/)
+const peoplePages = createPeoplePages({ api, render: person => renderPerson(person), lang: () => language });
+const loadPeople = () => peoplePages.load(status);
 
 function renderPerson(person) {
   const contacts = [person.email, person.phone, person.telegramId].filter(Boolean).join(' · ');
@@ -460,16 +455,19 @@ function renderPerson(person) {
   }
 
   /* Лицо в списке: специалист ведёт людей, а не строки с почтой. Фотографию
-     присылает само устройство человека уже сжатой — отдельного запроса за
-     ней нет, она приходит вместе со списком. */
+     присылает само устройство человека уже сжатой; в список она приходит
+     отдельно, когда карточка показалась на экране (views/people-pages/). */
   // Фото — кнопка: нажатие открывает его крупно (владелец 13.11.2026: «чтобы было видно, кто там и что там»)
-  const face = h(person.avatar ? 'button' : 'span', { class: `person-photo${person.avatar ? ' has-photo' : ''}` });
-  if (person.avatar) {
+  const has = person.hasAvatar || Boolean(person.avatar);
+  const face = h(has ? 'button' : 'span', { class: `person-photo${has ? ' has-photo' : ''}` });
+  face.textContent = (person.displayName || '·').trim().charAt(0).toUpperCase();
+  if (has) {
     face.type = 'button';
     face.setAttribute('aria-label', t('adm.wOpenPhoto'));
-    face.appendChild(h('img', { src: person.avatar, alt: '' }));
+    if (person.avatar) face.replaceChildren(h('img', { src: person.avatar, alt: '' }));
+    else peoplePages.face(person, face);
     face.addEventListener('click', () => openAvatarBig(person));
-  } else face.textContent = (person.displayName || '·').trim().charAt(0).toUpperCase();
+  }
 
   /* Фото слева на всю высоту карточки, кнопки — сразу под именем и почтой (владелец 16.11.2026: кружки
      забирали место, «Квантовый кабинет» во всю ширину — тоже). Раскладку списком или плитками задаёт

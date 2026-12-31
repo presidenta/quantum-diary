@@ -1,6 +1,6 @@
 // Работа без сети. Файлы выкладки — из её запаса, сразу и всегда (выкладка 216); свежесть — новым работником,
 // который ставит запас новой выкладки целиком. Запросы к серверу Планера не кэшируются.
-const RELEASE = 274;
+const RELEASE = 275;
 const CACHE = `planner-v${RELEASE}`;
 const SHELL = [
   /* manifest.webmanifest отсюда убран вместе с самим файлом: сайт больше
@@ -39,7 +39,7 @@ const SHELL = [
   'js/views/terms/index.js', 'js/views/terms/texts.js', 'js/views/terms/terms.css',
   'js/main-menu/main-menu.js', 'js/main-menu/one-window.js', 'js/main-menu/main-menu.css',
   'js/views/apps/access.js',
-  'admin.html', 'css/admin.css', 'js/admin.js', 'js/views/people-view/index.js', 'js/views/people-view/people-view.css', 'js/admin-news/index.js', 'js/admin-news/admin-news.css',
+  'admin.html', 'css/admin.css', 'js/admin.js', 'js/views/people-view/index.js', 'js/views/people-view/people-view.css', 'js/views/people-pages/index.js', 'js/views/people-pages/people-pages.css', 'js/admin-news/index.js', 'js/admin-news/admin-news.css',
   'js/core/net.js', 'js/core/media-box.js', 'js/core/access-controller.js', 'js/core/reminders.js', 'js/core/reminder-rules.js', 'js/core/observer-clock.js', 'js/core/live-update.js',
   'js/core/push.js', 'js/core/money.js', 'js/core/media.js', 'js/core/calendar.js', 'js/core/dates.js', 'js/core/calc.js', 'js/core/session.js', 'js/core/diary.js', 'js/core/i18n.js', 'js/core/quantum.js',
   // Без этих модулей страница без сети не запускалась: один не найденный модуль останавливает все (замок — test/oflayn-prilozheniya.test.js)
